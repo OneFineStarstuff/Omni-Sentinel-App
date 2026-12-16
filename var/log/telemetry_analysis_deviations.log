@@ -1,0 +1,90 @@
+
+================================================================================
+SENTINEL TELEMETRY REVIEW REPORT: REVIEW-REPORT-1793088663
+Generated (UTC): 2026-10-27T08:11:03.223561+00:00
+Overall Status:  BREACH
+Metrics Scanned: 27 | Deviations: 9
+--------------------------------------------------------------------------------
+[CRITICAL] Global Systemic Risk Index (G-SRI): 0.65 index
+  Acceptable: 0.0 - 0.4 | Breached Limit: 0.65
+  Domain: CD-04 Systemic Risk & Cross-Model Contagion
+  Remediation: Re-balance StaR-MoE routing and enforce sovereign capital reserve add-ons.
+[BREACH] Composite Systemic Risk Index (S_sys): 0.925 index
+  Acceptable: 0.0 - 0.35 | Breached Limit: 0.85
+  Domain: CD-04 Systemic Risk & Cross-Model Contagion
+  Remediation: Trigger Tier-1 SCRAM circuit breaker and throttle autonomous agent execution.
+[BREACH] Corporate & Inter-Firm Risk (C-SRI): 0.88 index
+  Acceptable: 0.0 - 0.65 | Breached Limit: 0.88
+  Domain: CD-02 Model Integrity & Operational Resilience
+  Remediation: Quarantine shared vector databases and isolate high-interdependence clusters.
+[CRITICAL] Constitutional Governance Resilience (CGR-I): 0.89 resilience
+  Acceptable: 0.95 - 1.0 | Breached Limit: 0.9
+  Domain: CD-01 Constitutional AI & Ethical Alignment
+  Remediation: Re-execute formal TLA+ verification; revoke non-conforming model dispatch tokens.
+[BREACH] Cosmic Containment Readiness Index (CCR-I): 0.65 readiness
+  Acceptable: 0.9 - 1.0 | Breached Limit: 0.7
+  Domain: CD-03 Autonomous Agent Containment & SCRAM
+  Remediation: Verify cryptographic air-gap across GPU clusters; initiate Tier-1 SCRAM dry run.
+[WARNING] Existential Capability Risk p(doom): 0.0125 probability
+  Acceptable: 0.0 - 0.012 | Breached Limit: 0.012
+  Domain: CD-03 Autonomous Agent Containment & SCRAM
+  Remediation: Enact physical compute throttle on frontier clusters exceeding 10^26 FLOP envelope.
+[WARNING] Cognitive Representation Drift (Δ_drift): 0.078 Δ
+  Acceptable: 0.0 - 0.05 | Breached Limit: 0.05
+  Domain: CD-02 Model Integrity & Operational Resilience
+  Remediation: Trigger latent space recalibration and reject drifted token sequences at semantic firewall.
+[WARNING] RAG Vector Store P99 Latency: 86.4 ms
+  Acceptable: 0.0 - 75.0 | Breached Limit: 75.0
+  Domain: CD-05 High-Assurance RAG & Provenance
+  Remediation: Scale HNSW vector index replicas and clear fragmented cache partitions.
+[WARNING] Hardware Enclave (TDX/SEV-SNP) Quote Coherence: 98.2 %
+  Acceptable: 98.5 - 100.0 | Breached Limit: 98.5
+  Domain: CD-09 Confidential Computing & Hardware Attestation
+  Remediation: Drain tainted hypervisor nodes and regenerate vTPM 2.0 PCR attestation quotes.
+================================================================================
+
+
+================================================================================
+SENTINEL TELEMETRY REVIEW REPORT: REVIEW-REPORT-1793434853
+Generated (UTC): 2026-10-31T08:20:53.950757+00:00
+Overall Status:  BREACH
+Metrics Scanned: 27 | Deviations: 9
+--------------------------------------------------------------------------------
+[CRITICAL] Global Systemic Risk Index (G-SRI): 0.65 index
+  Acceptable: 0.0 - 0.4 | Breached Limit: 0.65
+  Domain: CD-04 Systemic Risk & Cross-Model Contagion
+  Remediation: Re-balance StaR-MoE routing and enforce sovereign capital reserve add-ons.
+[BREACH] Composite Systemic Risk Index (S_sys): 0.925 index
+  Acceptable: 0.0 - 0.35 | Breached Limit: 0.85
+  Domain: CD-04 Systemic Risk & Cross-Model Contagion
+  Remediation: Trigger Tier-1 SCRAM circuit breaker and throttle autonomous agent execution.
+[BREACH] Corporate & Inter-Firm Risk (C-SRI): 0.88 index
+  Acceptable: 0.0 - 0.65 | Breached Limit: 0.88
+  Domain: CD-02 Model Integrity & Operational Resilience
+  Remediation: Quarantine shared vector databases and isolate high-interdependence clusters.
+[CRITICAL] Constitutional Governance Resilience (CGR-I): 0.89 resilience
+  Acceptable: 0.95 - 1.0 | Breached Limit: 0.9
+  Domain: CD-01 Constitutional AI & Ethical Alignment
+  Remediation: Re-execute formal TLA+ verification; revoke non-conforming model dispatch tokens.
+[BREACH] Cosmic Containment Readiness Index (CCR-I): 0.65 readiness
+  Acceptable: 0.9 - 1.0 | Breached Limit: 0.7
+  Domain: CD-03 Autonomous Agent Containment & SCRAM
+  Remediation: Verify cryptographic air-gap across GPU clusters; initiate Tier-1 SCRAM dry run.
+[WARNING] Existential Capability Risk p(doom): 0.0125 probability
+  Acceptable: 0.0 - 0.012 | Breached Limit: 0.012
+  Domain: CD-03 Autonomous Agent Containment & SCRAM
+  Remediation: Enact physical compute throttle on frontier clusters exceeding 10^26 FLOP envelope.
+[WARNING] Cognitive Representation Drift (Δ_drift): 0.078 Δ
+  Acceptable: 0.0 - 0.05 | Breached Limit: 0.05
+  Domain: CD-02 Model Integrity & Operational Resilience
+  Remediation: Trigger latent space recalibration and reject drifted token sequences at semantic firewall.
+[WARNING] RAG Vector Store P99 Latency: 86.4 ms
+  Acceptable: 0.0 - 75.0 | Breached Limit: 75.0
+  Domain: CD-05 High-Assurance RAG & Provenance
+  Remediation: Scale HNSW vector index replicas and clear fragmented cache partitions.
+[WARNING] Hardware Enclave (TDX/SEV-SNP) Quote Coherence: 98.2 %
+  Acceptable: 98.5 - 100.0 | Breached Limit: 98.5
+  Domain: CD-09 Confidential Computing & Hardware Attestation
+  Remediation: Drain tainted hypervisor nodes and regenerate vTPM 2.0 PCR attestation quotes.
+================================================================================
+

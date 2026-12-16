@@ -1,0 +1,84 @@
+{
+  "generated_at_utc": "2026-12-02T04:37:47.416647+00:00",
+  "monitor_version": "Omni-Sentinel TEE/TPM Periodic Attestation Monitor v2.0",
+  "overall_status": "HEALTHY",
+  "required_invariant": "PCR_MATCH=TRUE",
+  "summary_metrics": {
+    "total_components": 7,
+    "verified_components": 7,
+    "failed_components": 0,
+    "attestation_density_pct": 100.0,
+    "mean_quote_latency_ms": 1.0,
+    "latency_warnings_count": 0
+  },
+  "component_statuses": [
+    {
+      "node_id": "TEE-AMD-01",
+      "name": "Primary Sovereign Reasoning Node (AMD SEV-SNP)",
+      "enclave_type": "AMD_SEV_SNP",
+      "pcr_register": "PCR[10] / VMSA",
+      "pcr_match": "TRUE",
+      "digest_verified": true,
+      "latency_ms": 1.18
+    },
+    {
+      "node_id": "TEE-INTEL-02",
+      "name": "Gatekeeper Inference Trust Domain (Intel TDX 1.5)",
+      "enclave_type": "INTEL_TDX",
+      "pcr_register": "MRTD / RTMR[0..3]",
+      "pcr_match": "TRUE",
+      "digest_verified": true,
+      "latency_ms": 0.96
+    },
+    {
+      "node_id": "TEE-NITRO-03",
+      "name": "GovCloud PQC Key Signer Enclave (AWS Nitro)",
+      "enclave_type": "AWS_NITRO",
+      "pcr_register": "PCR[0..4] SHA-384",
+      "pcr_match": "TRUE",
+      "digest_verified": true,
+      "latency_ms": 1.74
+    },
+    {
+      "node_id": "TEE-TPM-04",
+      "name": "Root Physical Security Module (TPM 2.0 / HSM)",
+      "enclave_type": "TPM_2_0_HSM",
+      "pcr_register": "PCR[0] BIOS / PCR[7] SecureBoot / PCR[10] IMA",
+      "pcr_match": "TRUE",
+      "digest_verified": true,
+      "latency_ms": 0.42
+    },
+    {
+      "node_id": "TEE-EDGE-05",
+      "name": "Air-Gapped Watchstander Terminal (Apple SEP / ARM)",
+      "enclave_type": "APPLE_SEP",
+      "pcr_register": "SEP UID Hardware Keyring",
+      "pcr_match": "TRUE",
+      "digest_verified": true,
+      "latency_ms": 0.69
+    },
+    {
+      "node_id": "RTEE-GPU-06",
+      "name": "NVIDIA H100/B200 Confidential GPU (CC-On SPDM)",
+      "enclave_type": "NVIDIA_CC_GPU",
+      "pcr_register": "SPDM RIM / VRAM Attestation Measurement",
+      "pcr_match": "TRUE",
+      "digest_verified": true,
+      "latency_ms": 1.42
+    },
+    {
+      "node_id": "VTPM-K8S-07",
+      "name": "Kubernetes Control-Plane Confidential vTPM 2.0",
+      "enclave_type": "K8S_VTPM_2_0",
+      "pcr_register": "PCR[0,2,7,11] Measured Boot + OPA Policy",
+      "pcr_match": "TRUE",
+      "digest_verified": true,
+      "latency_ms": 0.58
+    }
+  ],
+  "failed_attestations": [],
+  "latency_warnings": [],
+  "alert_id": null,
+  "report_sha3_384": "e3054a75d36437b6e3b32db0ea112e2d74f18ee0a0f72320099d14615bba6f3ea5016cfef9ede989b81acc71985758f9",
+  "signature_fips_204": "mldsa87_e3054a75d36437b6e3b32db0ea112e2d74f18ee0a0f72320099d14615bba6f3ea5016cfef9ede989b81acc71985758f9"
+}

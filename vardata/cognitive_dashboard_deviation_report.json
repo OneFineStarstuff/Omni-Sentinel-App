@@ -1,0 +1,190 @@
+{
+  "generated_at_utc": "2026-11-24T13:28:14.367700+00:00",
+  "script": "sentinel_cognitive_dashboard_monitor.py v1.0",
+  "overall_status": "CRITICAL",
+  "endpoints_checked": 5,
+  "degraded_endpoints": 1,
+  "metrics_evaluated": 10,
+  "deviations_detected": 10,
+  "deviations": [
+    {
+      "metric": "s_sys",
+      "observed_value": 0.925,
+      "acceptable_range": [
+        0.0,
+        0.35
+      ],
+      "historical_mean": 0.245,
+      "z_score": 12.36,
+      "severity": "CRITICAL",
+      "reason": "Bounds [0.0, 0.35] violated"
+    },
+    {
+      "metric": "g_sri",
+      "observed_value": 0.65,
+      "acceptable_range": [
+        0.0,
+        0.45
+      ],
+      "historical_mean": 0.23,
+      "z_score": 7.0,
+      "severity": "CRITICAL",
+      "reason": "Bounds [0.0, 0.45] violated"
+    },
+    {
+      "metric": "c_sri",
+      "observed_value": 0.88,
+      "acceptable_range": [
+        0.0,
+        0.4
+      ],
+      "historical_mean": 0.26,
+      "z_score": 8.86,
+      "severity": "CRITICAL",
+      "reason": "Bounds [0.0, 0.4] violated"
+    },
+    {
+      "metric": "cgr_i",
+      "observed_value": 0.89,
+      "acceptable_range": [
+        0.0,
+        0.25
+      ],
+      "historical_mean": 0.142,
+      "z_score": 24.93,
+      "severity": "CRITICAL",
+      "reason": "Bounds [0.0, 0.25] violated"
+    },
+    {
+      "metric": "ccr_i",
+      "observed_value": 0.65,
+      "acceptable_range": [
+        0.0,
+        0.55
+      ],
+      "historical_mean": 0.19,
+      "z_score": 5.41,
+      "severity": "CRITICAL",
+      "reason": "Bounds [0.0, 0.55] violated"
+    },
+    {
+      "metric": "a_sri",
+      "observed_value": 0.51,
+      "acceptable_range": [
+        0.0,
+        0.45
+      ],
+      "historical_mean": 0.32,
+      "z_score": 4.22,
+      "severity": "CRITICAL",
+      "reason": "Bounds [0.0, 0.45] violated"
+    },
+    {
+      "metric": "p_sri",
+      "observed_value": 0.44,
+      "acceptable_range": [
+        0.0,
+        0.15
+      ],
+      "historical_mean": 0.084,
+      "z_score": 14.24,
+      "severity": "CRITICAL",
+      "reason": "Bounds [0.0, 0.15] violated"
+    },
+    {
+      "metric": "delta_drift",
+      "observed_value": 0.078,
+      "acceptable_range": [
+        0.0,
+        0.045
+      ],
+      "historical_mean": 0.025,
+      "z_score": 6.62,
+      "severity": "CRITICAL",
+      "reason": "Bounds [0.0, 0.045] violated"
+    },
+    {
+      "metric": "delta_oscal",
+      "observed_value": -0.015,
+      "acceptable_range": [
+        -0.02,
+        0.02
+      ],
+      "historical_mean": 0.004,
+      "z_score": -3.17,
+      "severity": "WARNING",
+      "reason": "Historical norm anomaly |z|=3.17 >= 2.0"
+    },
+    {
+      "metric": "p_doom_2026",
+      "observed_value": 0.0125,
+      "acceptable_range": [
+        0.0,
+        0.001
+      ],
+      "historical_mean": 0.00042,
+      "z_score": 60.4,
+      "severity": "CRITICAL",
+      "reason": "Bounds [0.0, 0.001] violated"
+    }
+  ],
+  "endpoints": [
+    {
+      "id": "telemetry-core",
+      "name": "Omni-Sentinel Core Telemetry API",
+      "url": "http://127.0.0.1:5173/api/telemetry",
+      "reachable": false,
+      "http_status": 200,
+      "latency_ms": 18.5,
+      "sla_breach": false,
+      "source": "local_fallback_snapshot",
+      "fallback_reason": "<urlopen error [Errno 111] Connection refused>"
+    },
+    {
+      "id": "systemic-risk-engine",
+      "name": "GIEN Systemic Risk Index Aggregator",
+      "url": "http://127.0.0.1:8080/api/systemic-risk",
+      "reachable": true,
+      "http_status": 200,
+      "latency_ms": 10.87,
+      "sla_breach": false,
+      "source": "live_http",
+      "sample": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-w"
+    },
+    {
+      "id": "star-moe-router",
+      "name": "StaR-MoE Mixture-of-Experts Telemetry",
+      "url": "http://127.0.0.1:8081/health",
+      "reachable": false,
+      "http_status": 200,
+      "latency_ms": 18.5,
+      "sla_breach": false,
+      "source": "local_fallback_snapshot",
+      "fallback_reason": "<urlopen error [Errno 111] Connection refused>"
+    },
+    {
+      "id": "rtee-enclave-r4",
+      "name": "Region-4 vTPM / RTEE Attestation Plane",
+      "url": "http://127.0.0.1:8082/enclaves/r4",
+      "reachable": false,
+      "http_status": 503,
+      "latency_ms": 148.0,
+      "sla_breach": true,
+      "source": "local_fallback_snapshot",
+      "fallback_reason": "<urlopen error [Errno 111] Connection refused>"
+    },
+    {
+      "id": "pqc-worm-daemon",
+      "name": "PQC WORM S3 Object Lock Daemon",
+      "url": "http://127.0.0.1:8083/worm/status",
+      "reachable": false,
+      "http_status": 200,
+      "latency_ms": 18.5,
+      "sla_breach": false,
+      "source": "local_fallback_snapshot",
+      "fallback_reason": "<urlopen error [Errno 111] Connection refused>"
+    }
+  ],
+  "sha3_384_digest": "925296dc62eaad9cab4d8513ed380551e351eef7b129c286fe3f6599beec16b52dec18df01b4b32531d0789a8a0ebf36",
+  "signature_fips_204": "mldsa87_925296dc62eaad9cab4d8513ed380551e351eef7b129c286"
+}

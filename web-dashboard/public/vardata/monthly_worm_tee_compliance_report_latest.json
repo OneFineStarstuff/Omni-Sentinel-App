@@ -1,0 +1,472 @@
+{
+  "report_type": "OMNI_SENTINEL_MONTHLY_PQC_WORM_AND_TEE_TPM_STATUS_REPORT",
+  "service": "pqc_worm_monthly_audit_service.py v1.0",
+  "report_month": "2026-12",
+  "generated_at_utc": "2026-12-09T10:07:45.789165+00:00",
+  "overall_status": "COMPLIANT_WITH_SCHEDULE_WARNING",
+  "epistemic_note": "Hardware enclave/WORM batch telemetry combines local workspace logs/manifests (simulated unless AWS_S3_VERIFY=1 live boto3 probe is active) against real regulatory controls (SEC Rule 17a-4(f), DORA Art. 12, NIST FIPS 204).",
+  "executive_kpis": {
+    "s3_bucket": "s3://omni-sentinel-pqc-worm-audit",
+    "s3_versioning_enabled": true,
+    "s3_object_lock_enabled": true,
+    "s3_default_retention_mode": "COMPLIANCE",
+    "s3_retention_years": 10.0,
+    "month_batches_total": 1,
+    "month_batches_verified": 1,
+    "month_batches_failed": 0,
+    "all_month_batches_committed": true,
+    "cumulative_batches_total": 12,
+    "cumulative_batches_verified": 10,
+    "cumulative_historical_failures": 2,
+    "all_historical_batches_clean": false,
+    "schedule_sla_met": false,
+    "minutes_since_last_commit": 9972.43,
+    "merkle_dag_chain_intact": true,
+    "tee_tpm_pcr_match_condition": "PCR_MATCH=TRUE",
+    "tee_tpm_verified_nodes": "7/7",
+    "tee_tpm_attestation_density_pct": 100.0
+  },
+  "aws_s3_object_lock_and_versioning": {
+    "bucket": "s3://omni-sentinel-pqc-worm-audit",
+    "bucket_verified": true,
+    "versioning_status": "Enabled",
+    "versioning_enabled": true,
+    "object_lock_enabled": "Enabled",
+    "object_lock_active": true,
+    "default_retention_mode": "COMPLIANCE",
+    "retention_years": 10.0,
+    "retention_horizon_ok": true,
+    "bypass_governance_retention_allowed": false,
+    "probe": {
+      "attempted": false,
+      "source": "default_enterprise_policy_manifest",
+      "live_versioning_checked": false,
+      "live_object_lock_checked": false,
+      "error": null
+    }
+  },
+  "pqc_worm_logger_status": {
+    "last_execution": "2026-12-02T11:55:20.138840+00:00",
+    "last_status": "SUCCESS",
+    "last_batch_id": "BATCH-PQC-20261202115520-0012",
+    "last_hash": "65353952ddda704d6e20781e18498b7c5ba9df54c42555210edbf60d83158695499118c10723cb48133a461165406d99",
+    "last_signature": "mldsa87_65353952ddda704d6e20781e18498b7c5ba9df54c42555210edbf60d83158695499118c10723cb48133a461165406d99",
+    "dag_hash": "7821cc51e368380f8455e633c703bbafc11835be58227424ec466f7c0be2b4cea33cab6d9b0bede5f5cd4f368a73a36c",
+    "error": null,
+    "consecutive_failures": 0,
+    "next_scheduled_run": "2026-12-02T12:55:20.138840+00:00"
+  },
+  "pqc_worm_monitor_log_audit": {
+    "log_file": "/app/applet/var/log/pqc_worm_monitor.log",
+    "exists": true,
+    "total_lines": 22,
+    "month_lines": 2,
+    "nominal_checks": 2,
+    "critical_events": 0,
+    "warn_events": 0,
+    "overdue_alerts": 0,
+    "recent_entries": [
+      {
+        "timestamp": "2026-12-02T11:55:20.325119+00:00",
+        "level": "INFO",
+        "message": "PQC WORM schedule & S3 Object Lock verified nominal. Last batch: BATCH-PQC-20261202115520-0012 (0.0m ago) | Mode: COMPLIANCE (10.0Y)"
+      },
+      {
+        "timestamp": "2026-12-02T11:58:09.985561+00:00",
+        "level": "INFO",
+        "message": "PQC WORM schedule & S3 Object Lock verified nominal. Last batch: BATCH-PQC-20261202115520-0012 (2.83m ago) | Mode: COMPLIANCE (10.0Y)"
+      }
+    ]
+  },
+  "pqc_merkle_dag_audit": {
+    "dag_file": "/app/applet/vardata/pqc_merkle_dag.json",
+    "total_blocks": 29,
+    "broken_links": 0,
+    "chain_intact": true,
+    "latest_block_hash": "1335f778c8e733ce89e8bbbf76c18621884760a2ac660d1315b2e9b243ffee74857ea8ca31f55519fac06695b8e66e7d"
+  },
+  "target_month_batch_audit": [
+    {
+      "batch_id": "BATCH-PQC-20261202115520-0012",
+      "timestamp": "2026-12-02T11:55:20.138840+00:00",
+      "month": "2026-12",
+      "status": "COMMITTED_LOCKED",
+      "s3_bucket": "s3://omni-sentinel-pqc-worm-audit",
+      "s3_key": "compliance-batches/2026/12/02/BATCH-PQC-20261202115520-0012.json",
+      "retention_mode": "COMPLIANCE",
+      "retention_days": 3652.5,
+      "legal_hold_on": true,
+      "versioning_verified": true,
+      "fips204_signature_verified": true,
+      "merkle_dag_anchored": true,
+      "committed_and_verified": true,
+      "findings": []
+    }
+  ],
+  "historical_failed_or_unverified_batches": [
+    {
+      "batch_id": "BATCH-PQC-20260920035532-0002",
+      "timestamp": "2026-09-20T03:55:32.998956+00:00",
+      "month": "2026-09",
+      "status": "FAILED",
+      "s3_bucket": "s3://omni-sentinel-pqc-worm-audit",
+      "s3_key": null,
+      "retention_mode": "COMPLIANCE",
+      "retention_days": 0.0,
+      "legal_hold_on": false,
+      "versioning_verified": true,
+      "fips204_signature_verified": false,
+      "merkle_dag_anchored": false,
+      "committed_and_verified": false,
+      "findings": [
+        "status=FAILED (S3 ObjectLockPutObjectFailed: Bucket compliance lock policy rejection)",
+        "missing_s3_key",
+        "retention_horizon_insufficient(0.0d)",
+        "legal_hold_not_ON",
+        "missing_or_malformed_fips204_signature"
+      ]
+    },
+    {
+      "batch_id": "BATCH-PQC-20261014194547-0007",
+      "timestamp": "2026-10-14T19:45:47.885654+00:00",
+      "month": "2026-10",
+      "status": "FAILED",
+      "s3_bucket": "s3://omni-sentinel-pqc-worm-audit",
+      "s3_key": null,
+      "retention_mode": "COMPLIANCE",
+      "retention_days": 0.0,
+      "legal_hold_on": false,
+      "versioning_verified": true,
+      "fips204_signature_verified": false,
+      "merkle_dag_anchored": false,
+      "committed_and_verified": false,
+      "findings": [
+        "status=FAILED (AWS S3 Object Lock 403 Access Denied)",
+        "missing_s3_key",
+        "retention_horizon_insufficient(0.0d)",
+        "legal_hold_not_ON",
+        "missing_or_malformed_fips204_signature"
+      ]
+    }
+  ],
+  "all_batches_audit_summary": {
+    "total": 12,
+    "committed_locked_verified": 10,
+    "failed_or_unverified": 2,
+    "records": [
+      {
+        "batch_id": "BATCH-PQC-20260920035525-0001",
+        "timestamp": "2026-09-20T03:55:25.932993+00:00",
+        "month": "2026-09",
+        "status": "COMMITTED_LOCKED",
+        "s3_bucket": "s3://omni-sentinel-pqc-worm-audit",
+        "s3_key": "compliance-batches/2026/09/20/BATCH-PQC-20260920035525-0001.json",
+        "retention_mode": "COMPLIANCE",
+        "retention_days": 3652.5,
+        "legal_hold_on": true,
+        "versioning_verified": true,
+        "fips204_signature_verified": true,
+        "merkle_dag_anchored": false,
+        "committed_and_verified": true,
+        "findings": []
+      },
+      {
+        "batch_id": "BATCH-PQC-20260920035532-0002",
+        "timestamp": "2026-09-20T03:55:32.998956+00:00",
+        "month": "2026-09",
+        "status": "FAILED",
+        "s3_bucket": "s3://omni-sentinel-pqc-worm-audit",
+        "s3_key": null,
+        "retention_mode": "COMPLIANCE",
+        "retention_days": 0.0,
+        "legal_hold_on": false,
+        "versioning_verified": true,
+        "fips204_signature_verified": false,
+        "merkle_dag_anchored": false,
+        "committed_and_verified": false,
+        "findings": [
+          "status=FAILED (S3 ObjectLockPutObjectFailed: Bucket compliance lock policy rejection)",
+          "missing_s3_key",
+          "retention_horizon_insufficient(0.0d)",
+          "legal_hold_not_ON",
+          "missing_or_malformed_fips204_signature"
+        ]
+      },
+      {
+        "batch_id": "BATCH-PQC-20260920035538-0003",
+        "timestamp": "2026-09-20T03:55:38.750107+00:00",
+        "month": "2026-09",
+        "status": "COMMITTED_LOCKED",
+        "s3_bucket": "s3://omni-sentinel-pqc-worm-audit",
+        "s3_key": "compliance-batches/2026/09/20/BATCH-PQC-20260920035538-0003.json",
+        "retention_mode": "COMPLIANCE",
+        "retention_days": 3652.5,
+        "legal_hold_on": true,
+        "versioning_verified": true,
+        "fips204_signature_verified": true,
+        "merkle_dag_anchored": false,
+        "committed_and_verified": true,
+        "findings": []
+      },
+      {
+        "batch_id": "BATCH-PQC-20260920035648-0004",
+        "timestamp": "2026-09-20T03:56:48.475505+00:00",
+        "month": "2026-09",
+        "status": "COMMITTED_LOCKED",
+        "s3_bucket": "s3://omni-sentinel-pqc-worm-audit",
+        "s3_key": "compliance-batches/2026/09/20/BATCH-PQC-20260920035648-0004.json",
+        "retention_mode": "COMPLIANCE",
+        "retention_days": 3652.5,
+        "legal_hold_on": true,
+        "versioning_verified": true,
+        "fips204_signature_verified": true,
+        "merkle_dag_anchored": false,
+        "committed_and_verified": true,
+        "findings": []
+      },
+      {
+        "batch_id": "BATCH-PQC-20261013074745-0005",
+        "timestamp": "2026-10-13T07:47:45.357980+00:00",
+        "month": "2026-10",
+        "status": "COMMITTED_LOCKED",
+        "s3_bucket": "s3://omni-sentinel-pqc-worm-audit",
+        "s3_key": "compliance-batches/2026/10/13/BATCH-PQC-20261013074745-0005.json",
+        "retention_mode": "COMPLIANCE",
+        "retention_days": 3652.5,
+        "legal_hold_on": true,
+        "versioning_verified": true,
+        "fips204_signature_verified": true,
+        "merkle_dag_anchored": false,
+        "committed_and_verified": true,
+        "findings": []
+      },
+      {
+        "batch_id": "BATCH-PQC-20261014194530-0006",
+        "timestamp": "2026-10-14T19:45:30.041320+00:00",
+        "month": "2026-10",
+        "status": "COMMITTED_LOCKED",
+        "s3_bucket": "s3://omni-sentinel-pqc-worm-audit",
+        "s3_key": "compliance-batches/2026/10/14/BATCH-PQC-20261014194530-0006.json",
+        "retention_mode": "COMPLIANCE",
+        "retention_days": 3652.5,
+        "legal_hold_on": true,
+        "versioning_verified": true,
+        "fips204_signature_verified": true,
+        "merkle_dag_anchored": false,
+        "committed_and_verified": true,
+        "findings": []
+      },
+      {
+        "batch_id": "BATCH-PQC-20261014194547-0007",
+        "timestamp": "2026-10-14T19:45:47.885654+00:00",
+        "month": "2026-10",
+        "status": "FAILED",
+        "s3_bucket": "s3://omni-sentinel-pqc-worm-audit",
+        "s3_key": null,
+        "retention_mode": "COMPLIANCE",
+        "retention_days": 0.0,
+        "legal_hold_on": false,
+        "versioning_verified": true,
+        "fips204_signature_verified": false,
+        "merkle_dag_anchored": false,
+        "committed_and_verified": false,
+        "findings": [
+          "status=FAILED (AWS S3 Object Lock 403 Access Denied)",
+          "missing_s3_key",
+          "retention_horizon_insufficient(0.0d)",
+          "legal_hold_not_ON",
+          "missing_or_malformed_fips204_signature"
+        ]
+      },
+      {
+        "batch_id": "BATCH-PQC-20261026080927-0008",
+        "timestamp": "2026-10-26T08:09:27.416971+00:00",
+        "month": "2026-10",
+        "status": "COMMITTED_LOCKED",
+        "s3_bucket": "s3://omni-sentinel-pqc-worm-audit",
+        "s3_key": "compliance-batches/2026/10/26/BATCH-PQC-20261026080927-0008.json",
+        "retention_mode": "COMPLIANCE",
+        "retention_days": 3652.5,
+        "legal_hold_on": true,
+        "versioning_verified": true,
+        "fips204_signature_verified": true,
+        "merkle_dag_anchored": false,
+        "committed_and_verified": true,
+        "findings": []
+      },
+      {
+        "batch_id": "BATCH-PQC-20261109101225-0009",
+        "timestamp": "2026-11-09T10:12:25.637391+00:00",
+        "month": "2026-11",
+        "status": "COMMITTED_LOCKED",
+        "s3_bucket": "s3://omni-sentinel-pqc-worm-audit",
+        "s3_key": "compliance-batches/2026/11/09/BATCH-PQC-20261109101225-0009.json",
+        "retention_mode": "COMPLIANCE",
+        "retention_days": 3652.5,
+        "legal_hold_on": true,
+        "versioning_verified": true,
+        "fips204_signature_verified": true,
+        "merkle_dag_anchored": false,
+        "committed_and_verified": true,
+        "findings": []
+      },
+      {
+        "batch_id": "BATCH-PQC-20261111100725-0010",
+        "timestamp": "2026-11-11T10:07:25.294453+00:00",
+        "month": "2026-11",
+        "status": "COMMITTED_LOCKED",
+        "s3_bucket": "s3://omni-sentinel-pqc-worm-audit",
+        "s3_key": "compliance-batches/2026/11/11/BATCH-PQC-20261111100725-0010.json",
+        "retention_mode": "COMPLIANCE",
+        "retention_days": 3652.5,
+        "legal_hold_on": true,
+        "versioning_verified": true,
+        "fips204_signature_verified": true,
+        "merkle_dag_anchored": false,
+        "committed_and_verified": true,
+        "findings": []
+      },
+      {
+        "batch_id": "BATCH-PQC-20261116181458-0011",
+        "timestamp": "2026-11-16T18:14:58.756921+00:00",
+        "month": "2026-11",
+        "status": "COMMITTED_LOCKED",
+        "s3_bucket": "s3://omni-sentinel-pqc-worm-audit",
+        "s3_key": "compliance-batches/2026/11/16/BATCH-PQC-20261116181458-0011.json",
+        "retention_mode": "COMPLIANCE",
+        "retention_days": 3652.5,
+        "legal_hold_on": true,
+        "versioning_verified": true,
+        "fips204_signature_verified": true,
+        "merkle_dag_anchored": false,
+        "committed_and_verified": true,
+        "findings": []
+      },
+      {
+        "batch_id": "BATCH-PQC-20261202115520-0012",
+        "timestamp": "2026-12-02T11:55:20.138840+00:00",
+        "month": "2026-12",
+        "status": "COMMITTED_LOCKED",
+        "s3_bucket": "s3://omni-sentinel-pqc-worm-audit",
+        "s3_key": "compliance-batches/2026/12/02/BATCH-PQC-20261202115520-0012.json",
+        "retention_mode": "COMPLIANCE",
+        "retention_days": 3652.5,
+        "legal_hold_on": true,
+        "versioning_verified": true,
+        "fips204_signature_verified": true,
+        "merkle_dag_anchored": true,
+        "committed_and_verified": true,
+        "findings": []
+      }
+    ]
+  },
+  "tee_tpm_attestation_monthly_status": {
+    "checked_at_utc": "2026-12-09T10:07:45.791406+00:00",
+    "all_pcr_match_true": true,
+    "pcr_match_status": "TRUE",
+    "total_nodes": 7,
+    "verified_count": 7,
+    "violated_count": 0,
+    "attestation_density_pct": 100.0,
+    "verified_nodes": [
+      {
+        "node_id": "TEE-AMD-01",
+        "name": "Primary Sovereign Reasoning Node (AMD SEV-SNP)",
+        "enclave_type": "AMD_SEV_SNP",
+        "pcr_register": "PCR[10] / VMSA",
+        "pcr_match": "TRUE",
+        "digest_parity": true,
+        "latency_ms": 1.18,
+        "compliant": true
+      },
+      {
+        "node_id": "TEE-INTEL-02",
+        "name": "Gatekeeper Inference Trust Domain (Intel TDX 1.5)",
+        "enclave_type": "INTEL_TDX",
+        "pcr_register": "MRTD / RTMR[0..3]",
+        "pcr_match": "TRUE",
+        "digest_parity": true,
+        "latency_ms": 0.96,
+        "compliant": true
+      },
+      {
+        "node_id": "TEE-NITRO-03",
+        "name": "GovCloud PQC Key Signer Enclave (AWS Nitro)",
+        "enclave_type": "AWS_NITRO",
+        "pcr_register": "PCR[0..4] SHA-384",
+        "pcr_match": "TRUE",
+        "digest_parity": true,
+        "latency_ms": 1.74,
+        "compliant": true
+      },
+      {
+        "node_id": "TEE-TPM-04",
+        "name": "Root Physical Security Module (TPM 2.0 / HSM)",
+        "enclave_type": "TPM_2_0_HSM",
+        "pcr_register": "PCR[0] BIOS / PCR[7] SecureBoot / PCR[10] IMA",
+        "pcr_match": "TRUE",
+        "digest_parity": true,
+        "latency_ms": 0.42,
+        "compliant": true
+      },
+      {
+        "node_id": "TEE-EDGE-05",
+        "name": "Air-Gapped Watchstander Terminal (Apple SEP / ARM)",
+        "enclave_type": "APPLE_SEP",
+        "pcr_register": "SEP UID Hardware Keyring",
+        "pcr_match": "TRUE",
+        "digest_parity": true,
+        "latency_ms": 0.69,
+        "compliant": true
+      },
+      {
+        "node_id": "RTEE-GPU-06",
+        "name": "NVIDIA H100/B200 Confidential GPU (CC-On SPDM)",
+        "enclave_type": "NVIDIA_CC_GPU",
+        "pcr_register": "SPDM RIM / VRAM Attestation Measurement",
+        "pcr_match": "TRUE",
+        "digest_parity": true,
+        "latency_ms": 1.42,
+        "compliant": true
+      },
+      {
+        "node_id": "VTPM-K8S-07",
+        "name": "Kubernetes Control-Plane Confidential vTPM 2.0",
+        "enclave_type": "K8S_VTPM_2_0",
+        "pcr_register": "PCR[0,2,7,11] Measured Boot + OPA Policy",
+        "pcr_match": "TRUE",
+        "digest_parity": true,
+        "latency_ms": 0.58,
+        "compliant": true
+      }
+    ],
+    "violated_nodes": [],
+    "pcr_match_true_enforced": true,
+    "log_audit": {
+      "log_file": "/app/applet/var/log/tee_tpm_attestation.log",
+      "exists": true,
+      "total_lines": 9,
+      "month_lines": 2,
+      "pcr_mismatch_events": 0
+    }
+  },
+  "deviations_and_remediation": [
+    {
+      "severity": "ADVISORY",
+      "domain": "Cumulative WORM Ledger History",
+      "summary": "2/12 historical batch(es) in pqc_worm_batches.json recorded FAILED status: BATCH-PQC-20260920035532-0002, BATCH-PQC-20261014194547-0007",
+      "remediation": "Retain signed failure forensics in Merkle-DAG; verify succeeding retry batches cover gap windows."
+    },
+    {
+      "severity": "HIGH",
+      "domain": "pqc_worm_logger.py Schedule Freshness",
+      "summary": "Latest batch BATCH-PQC-20261202115520-0012 is 9972.43m old (exceeds 30m continuous SLA).",
+      "remediation": "Execute `python3 pqc_worm_logger.py --commit-batch` and verify scheduler health."
+    }
+  ],
+  "forensic_proof": {
+    "sha3_384_hash": "a61c409791dd5c658ce1da9d5a7460e26c43aabdbb18d21d70424d482945bc78814a8c744fabd38c11b37d4586de15f6",
+    "signature_fips_204": "mldsa87_a61c409791dd5c658ce1da9d5a7460e26c43aabdbb18d21d70424d482945bc78814a8c744fabd38c11b37d4586de15f6",
+    "pqc_standard": "NIST FIPS 204 (ML-DSA-87) [SIMULATED_ENVELOPE]"
+  }
+}

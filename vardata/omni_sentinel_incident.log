@@ -1,0 +1,32 @@
+2026-11-26T07:18:19Z [CRITICAL] omni_sentinel.monitor - [G_SRI_SPIKE_DETECTED] Rapid G-SRI Spike Detected: 0.7400 (+519.25% vs rolling mean 0.1195, Z=554.992)
+2026-11-26T07:18:19Z [CRITICAL] omni_sentinel.monitor - [G_SRI_THRESHOLD_BREACH] Global Systemic Risk Index (G-SRI = 0.7400) Exceeded Critical Safety Threshold (0.6500)
+2026-11-26T07:18:19Z [CRITICAL] omni_sentinel.monitor - [TEE_TPM_PCR_MATCH_FALSE] IMMEDIATE ESCALATION: PCR_MATCH=FALSE Detected on 1 TEE/TPM Node(s) (TEE-AMD-01)
+2026-11-26T07:18:19Z [WARNING] omni_sentinel.monitor - [INCIDENT_REPORT_WRITTEN] Draft incident report INC-OS-20261126-071819 written (CRITICAL, 3 alert(s)).
+2026-11-26T07:18:19Z [CRITICAL] omni_sentinel.monitor - [G_SRI_SPIKE_DETECTED] Rapid G-SRI Spike Detected: 0.6500 (+439.87% vs rolling mean 0.1204, Z=257.196)
+2026-11-26T07:18:19Z [CRITICAL] omni_sentinel.monitor - [G_SRI_THRESHOLD_BREACH] Global Systemic Risk Index (G-SRI = 0.6500) Exceeded Critical Safety Threshold (0.6500)
+2026-11-26T07:18:19Z [WARNING] omni_sentinel.monitor - [INCIDENT_REPORT_WRITTEN] Draft incident report INC-OS-20261126-071819 written (CRITICAL, 2 alert(s)).
+2026-12-02T04:37:24Z [CRITICAL] omni_sentinel.monitor - [G_SRI_SPIKE_DETECTED] Rapid G-SRI Spike Detected: 0.6500 (+211.5% vs rolling mean 0.2087, Z=2.236)
+2026-12-02T04:37:24Z [CRITICAL] omni_sentinel.monitor - [G_SRI_THRESHOLD_BREACH] Global Systemic Risk Index (G-SRI = 0.6500) Exceeded Critical Safety Threshold (0.6500)
+2026-12-02T04:37:24Z [WARNING] omni_sentinel.monitor - [INCIDENT_REPORT_WRITTEN] Draft incident report INC-OS-20261202-043724 written (CRITICAL, 2 alert(s)).
+2026-12-02T04:37:47Z [INFO] omni_sentinel.monitor - [MONITOR_NOMINAL] Telemetry stream and 7 TEE/TPM nodes verified nominal (G-SRI=0.1200, PCR_MATCH=TRUE).
+2026-12-02T04:37:47Z [INFO] omni_sentinel.monitor - [INCIDENT_REPORT_WRITTEN] Draft incident report INC-OS-20261202-043747 written (NOMINAL_NO_INCIDENT, 0 alert(s)).
+2026-12-02T04:42:07Z [INFO] omni_sentinel.monitor - [MONITOR_NOMINAL] Telemetry stream and 7 TEE/TPM nodes verified nominal (G-SRI=0.1200, PCR_MATCH=TRUE).
+2026-12-02T04:42:07Z [INFO] omni_sentinel.monitor - [INCIDENT_REPORT_WRITTEN] Draft incident report INC-OS-20261202-044207 written (NOMINAL_NO_INCIDENT, 0 alert(s)).
+2026-12-02T11:55:20Z [INFO] omni_sentinel.monitor - [MONITOR_NOMINAL] Telemetry stream and 7 TEE/TPM nodes verified nominal (G-SRI=0.1200, PCR_MATCH=TRUE).
+2026-12-02T11:55:20Z [INFO] omni_sentinel.monitor - [INCIDENT_REPORT_WRITTEN] Draft incident report INC-OS-20261202-115520 written (NOMINAL_NO_INCIDENT, 0 alert(s)).
+2026-12-02T11:58:10Z [INFO] omni_sentinel.monitor - [MONITOR_NOMINAL] Telemetry stream and 7 TEE/TPM nodes verified nominal (G-SRI=0.1200, PCR_MATCH=TRUE).
+2026-12-02T11:58:10Z [INFO] omni_sentinel.monitor - [INCIDENT_REPORT_WRITTEN] Draft incident report INC-OS-20261202-115810 written (NOMINAL_NO_INCIDENT, 0 alert(s)).
+2026-12-04T10:42:47Z [INFO] omni_sentinel.monitor - [MONITOR_NOMINAL] Telemetry stream and 7 TEE/TPM nodes verified nominal (G-SRI=0.1200, PCR_MATCH=TRUE).
+2026-12-04T10:42:47Z [INFO] omni_sentinel.monitor - [INCIDENT_REPORT_WRITTEN] Draft incident report INC-OS-20261204-104247 written (NOMINAL_NO_INCIDENT, 0 alert(s)).
+2026-12-04T10:42:59Z [CRITICAL] omni_sentinel.monitor - [G_SRI_SPIKE_DETECTED] Rapid G-SRI Spike Detected: 0.7200 (+245.32% vs rolling mean 0.2085, Z=2.591)
+2026-12-04T10:42:59Z [WARNING] omni_sentinel.monitor - [PRELIMINARY_TELEMETRY_AUDIT_COMPLETED] Preliminary log audit AUDIT-GSRI-20261204104259 identified primary risk vector RV-COGNITIVE-DRIFT (score=1.000).
+2026-12-04T10:42:59Z [CRITICAL] omni_sentinel.monitor - [G_SRI_THRESHOLD_BREACH] Global Systemic Risk Index (G-SRI = 0.7200) Exceeded Critical Safety Threshold (0.6500)
+2026-12-04T10:42:59Z [WARNING] omni_sentinel.monitor - [INCIDENT_REPORT_WRITTEN] Draft incident report INC-OS-20261204-104259 written (CRITICAL, 2 alert(s)).
+2026-12-04T10:42:59Z [CRITICAL] omni_sentinel.monitor - [G_SRI_SPIKE_DETECTED] Rapid G-SRI Spike Detected: 0.7200 (+190.5% vs rolling mean 0.2478, Z=2.021)
+2026-12-04T10:42:59Z [WARNING] omni_sentinel.monitor - [PRELIMINARY_TELEMETRY_AUDIT_COMPLETED] Preliminary log audit AUDIT-GSRI-20261204104259 identified primary risk vector RV-COGNITIVE-DRIFT (score=1.000).
+2026-12-04T10:42:59Z [CRITICAL] omni_sentinel.monitor - [G_SRI_THRESHOLD_BREACH] Global Systemic Risk Index (G-SRI = 0.7200) Exceeded Critical Safety Threshold (0.6500)
+2026-12-04T10:42:59Z [WARNING] omni_sentinel.monitor - [INCIDENT_REPORT_WRITTEN] Draft incident report INC-OS-20261204-104259 written (CRITICAL, 2 alert(s)).
+2026-12-04T10:44:38Z [INFO] omni_sentinel.monitor - [MONITOR_NOMINAL] Telemetry stream and 7 TEE/TPM nodes verified nominal (G-SRI=0.1200, PCR_MATCH=TRUE).
+2026-12-04T10:44:38Z [INFO] omni_sentinel.monitor - [INCIDENT_REPORT_WRITTEN] Draft incident report INC-OS-20261204-104438 written (NOMINAL_NO_INCIDENT, 0 alert(s)).
+2026-12-04T10:44:38Z [INFO] omni_sentinel.monitor - [MONITOR_NOMINAL] Telemetry stream and 7 TEE/TPM nodes verified nominal (G-SRI=0.1200, PCR_MATCH=TRUE).
+2026-12-04T10:44:38Z [INFO] omni_sentinel.monitor - [INCIDENT_REPORT_WRITTEN] Draft incident report INC-OS-20261204-104438 written (NOMINAL_NO_INCIDENT, 0 alert(s)).

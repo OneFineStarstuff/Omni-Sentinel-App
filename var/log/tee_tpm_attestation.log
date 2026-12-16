@@ -1,0 +1,9 @@
+[2026-11-17T11:09:20.011959+00:00] [CRITICAL] ATTESTATION FAILURE [TEE-INTEL-02] (INTEL_TDX): PCR_MATCH=FALSE | Expected=0x4E2A77C819D003F4A1124E2A77C819D099D1 | Observed=0xDEADBEEF0000BAD09912A83210948123FFFF
+[2026-11-17T11:09:20.433516+00:00] [INFO] Restored all 7 TEE/TPM/RTEE components to verified PCR_MATCH=TRUE.
+[2026-11-17T11:09:20.434343+00:00] [INFO] Attestation Sweep NOMINAL: 7/7 TEE/TPM/RTEE components reported PCR_MATCH=TRUE (Density: 100.0%, Mean Quote Latency: 1.0ms).
+[2026-11-18T09:45:24.159037+00:00] [INFO] Attestation Sweep NOMINAL: 7/7 TEE/TPM/RTEE components reported PCR_MATCH=TRUE (Density: 100.0%, Mean Quote Latency: 1.0ms).
+[2026-11-22T12:03:50.789926+00:00] [INFO] Attestation Sweep NOMINAL: 7/7 TEE/TPM/RTEE components reported PCR_MATCH=TRUE (Density: 100.0%, Mean Quote Latency: 1.0ms).
+[2026-11-23T10:29:52.428023+00:00] [INFO] Attestation Sweep NOMINAL: 7/7 TEE/TPM/RTEE components reported PCR_MATCH=TRUE (Density: 100.0%, Mean Quote Latency: 1.0ms).
+[2026-11-24T13:28:14.568805+00:00] [INFO] Attestation Sweep NOMINAL: 7/7 TEE/TPM/RTEE components reported PCR_MATCH=TRUE (Density: 100.0%, Mean Quote Latency: 1.0ms).
+[2026-12-02T04:37:47.416438+00:00] [INFO] Restored all 7 TEE/TPM/RTEE components to verified PCR_MATCH=TRUE.
+[2026-12-02T04:37:47.417374+00:00] [INFO] Attestation Sweep NOMINAL: 7/7 TEE/TPM/RTEE components reported PCR_MATCH=TRUE (Density: 100.0%, Mean Quote Latency: 1.0ms).

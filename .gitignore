@@ -1,0 +1,8 @@
+.gradle/
+build/
+.build-outputs/
+node_modules/
+*-debug.log
+firestore-debug.log
+firebase-debug.log
+local.properties

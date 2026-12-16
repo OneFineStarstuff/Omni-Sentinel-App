@@ -1,0 +1,23 @@
+{
+  "generated_at_utc": "2026-12-11T11:29:24.380435+00:00",
+  "gate_version": "eu-ai-act-dora-ci-gate-v1.0",
+  "eu_ai_act_annex_iv_ready": true,
+  "eu_ai_act_art17_qms_active": true,
+  "dora_ict_controls_present": true,
+  "missing_artifacts": [],
+  "thresholds": {
+    "max_s_sys": 0.35,
+    "max_g_sri": 0.45,
+    "max_delta_drift": 0.045,
+    "min_rtee_coherence": 99.5
+  },
+  "observed": {
+    "s_sys": 0.284,
+    "g_sri": 0.312,
+    "delta_drift": 0.038,
+    "rtee_coherence": 99.94,
+    "worm_max_delay_min": 30
+  },
+  "sha3_384_digest": "53938667b6d095340889113707639165a44b2d007d68600ae03f7f9ee3458da714b00b6e68733f0bc0f5ce505518cc13",
+  "signature_fips_204": "mldsa87_53938667b6d095340889113707639165a44b2d007d68600a"
+}

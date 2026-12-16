@@ -1,0 +1,248 @@
+[
+  {
+    "alert_id": "ALT-STREAM-20261206121853-248",
+    "timestamp": "2026-12-06T12:18:53.776341+00:00",
+    "severity": "CRITICAL",
+    "alert_type": "STREAM_60S_GSRI_OR_TEE_BREACH",
+    "title": "60s Stream Monitor Breach: G-SRI=0.7200 >= crit 0.65 | TEE/TPM PCR_MATCH=FALSE (TEE-INTEL-02)",
+    "details": {
+      "g_sri": 0.72,
+      "gsri_warn": 0.4,
+      "gsri_crit": 0.65,
+      "all_pcr_match_true": false,
+      "violated_nodes": [
+        {
+          "node_id": "TEE-INTEL-02",
+          "enclave_type": "SIMULATED_PCR_DRIFT",
+          "pcr_match": "FALSE (SIMULATED_60S_CHECK)"
+        }
+      ],
+      "telemetry_source": "mockData.ts_fallback"
+    },
+    "recommended_action": "Engage PB-01 cgroup throttle (<=48ms), clamp EAIP delegation depth L<=2, cordon any PCR_MATCH!=TRUE node, and revoke ML-KEM-1024 session keys.",
+    "status": "ACTIVE_DISPATCHED",
+    "forensic_proof": {
+      "sha3_384_hash": "3c698d45bf51c4ae2b245b3b794affd2d1b3f01ced20fe09561d826f722090c1a0da956857373c24445880717e46b991",
+      "signature_fips_204": "mldsa87_3c698d45bf51c4ae2b245b3b794affd2d1b3f01ced20fe09561d826f722090c1a0da956857373c24445880717e46b991",
+      "pqc_standard": "NIST FIPS 204 (ML-DSA-87)"
+    },
+    "channel_dispatches": [
+      {
+        "dispatch_id": "DSP-SLACK-533776",
+        "timestamp": "2026-12-06T12:18:53.776461+00:00",
+        "channel_type": "SLACK",
+        "destination": "#omni-sentinel-critical-alerts",
+        "alert_id": "ALT-STREAM-20261206121853-248",
+        "alert_type": "STREAM_60S_GSRI_OR_TEE_BREACH",
+        "delivery_status": "DELIVERED_SIMULATED_SPOOL",
+        "payload_preview": "<!subteam^S01SECOPS|@secops-watchstanders> *[CRITICAL] 60s Stream Monitor Breach: G-SRI=0.7200 >= crit 0.65 | TEE/TPM PCR_MATCH=FALSE (TEE-INTEL-02)*"
+      },
+      {
+        "dispatch_id": "DSP-EMAIL-533776",
+        "timestamp": "2026-12-06T12:18:53.776461+00:00",
+        "channel_type": "EMAIL_SMTP",
+        "destination": "secops-watchstander@omni-sentinel.org, ciso-escalation@omni-sentinel.org, supervisory-college-watch@gien.int",
+        "smtp_relay": "smtp.govcloud.omni-sentinel.internal:587",
+        "alert_id": "ALT-STREAM-20261206121853-248",
+        "alert_type": "STREAM_60S_GSRI_OR_TEE_BREACH",
+        "delivery_status": "DELIVERED_MIME_SIGNED",
+        "subject": "[CRITICAL] Omni-Sentinel Alert: STREAM_60S_GSRI_OR_TEE_BREACH (ALT-STREAM-20261206121853-248)",
+        "body_preview": "OMNI-SENTINEL COGNITIVE EXECUTION ENVIRONMENT - CRITICAL SECURITY NOTIFICATION\n==============================================================================\nAlert ID:          ALT-STREAM-20261206121853-248\nTimestamp (UTC):   2026-12-06T12:..."
+      }
+    ],
+    "dag_block_hash": "1335f778c8e733ce89e8bbbf76c18621884760a2ac660d1315b2e9b243ffee74857ea8ca31f55519fac06695b8e66e7d"
+  },
+  {
+    "alert_id": "ALT-STREAM-20261206121828-241",
+    "timestamp": "2026-12-06T12:18:28.077102+00:00",
+    "severity": "CRITICAL",
+    "alert_type": "STREAM_60S_GSRI_OR_TEE_BREACH",
+    "title": "60s Stream Monitor Breach: G-SRI=0.7200 >= crit 0.65 | TEE/TPM PCR_MATCH=FALSE (TEE-INTEL-02)",
+    "details": {
+      "g_sri": 0.72,
+      "gsri_warn": 0.4,
+      "gsri_crit": 0.65,
+      "all_pcr_match_true": false,
+      "violated_nodes": [
+        {
+          "node_id": "TEE-INTEL-02",
+          "enclave_type": "SIMULATED_PCR_DRIFT",
+          "pcr_match": "FALSE (SIMULATED_60S_CHECK)"
+        }
+      ],
+      "telemetry_source": "mockData.ts_fallback"
+    },
+    "recommended_action": "Engage PB-01 cgroup throttle (<=48ms), clamp EAIP delegation depth L<=2, cordon any PCR_MATCH!=TRUE node, and revoke ML-KEM-1024 session keys.",
+    "status": "ACTIVE_DISPATCHED",
+    "forensic_proof": {
+      "sha3_384_hash": "32eee0f41fb7768078294757e75c49665b6acf4b6d0cfd4d5d98b12f1898f9e1a84cf5b11a03c91a95a9294b377a25a4",
+      "signature_fips_204": "mldsa87_32eee0f41fb7768078294757e75c49665b6acf4b6d0cfd4d5d98b12f1898f9e1a84cf5b11a03c91a95a9294b377a25a4",
+      "pqc_standard": "NIST FIPS 204 (ML-DSA-87)"
+    },
+    "channel_dispatches": [
+      {
+        "dispatch_id": "DSP-SLACK-508077",
+        "timestamp": "2026-12-06T12:18:28.077406+00:00",
+        "channel_type": "SLACK",
+        "destination": "#omni-sentinel-critical-alerts",
+        "alert_id": "ALT-STREAM-20261206121828-241",
+        "alert_type": "STREAM_60S_GSRI_OR_TEE_BREACH",
+        "delivery_status": "DELIVERED_SIMULATED_SPOOL",
+        "payload_preview": "<!subteam^S01SECOPS|@secops-watchstanders> *[CRITICAL] 60s Stream Monitor Breach: G-SRI=0.7200 >= crit 0.65 | TEE/TPM PCR_MATCH=FALSE (TEE-INTEL-02)*"
+      },
+      {
+        "dispatch_id": "DSP-EMAIL-508077",
+        "timestamp": "2026-12-06T12:18:28.077406+00:00",
+        "channel_type": "EMAIL_SMTP",
+        "destination": "secops-watchstander@omni-sentinel.org, ciso-escalation@omni-sentinel.org, supervisory-college-watch@gien.int",
+        "smtp_relay": "smtp.govcloud.omni-sentinel.internal:587",
+        "alert_id": "ALT-STREAM-20261206121828-241",
+        "alert_type": "STREAM_60S_GSRI_OR_TEE_BREACH",
+        "delivery_status": "DELIVERED_MIME_SIGNED",
+        "subject": "[CRITICAL] Omni-Sentinel Alert: STREAM_60S_GSRI_OR_TEE_BREACH (ALT-STREAM-20261206121828-241)",
+        "body_preview": "OMNI-SENTINEL COGNITIVE EXECUTION ENVIRONMENT - CRITICAL SECURITY NOTIFICATION\n==============================================================================\nAlert ID:          ALT-STREAM-20261206121828-241\nTimestamp (UTC):   2026-12-06T12:..."
+      }
+    ],
+    "dag_block_hash": "783af1f41b93ee2d2a87efd800c96677f086c4a530f20e568bc0f457f91f49702ac3c6217daeb6aec5067038d85dbe8c"
+  },
+  {
+    "alert_id": "ALT-OPS_TE-20261206012002-502",
+    "timestamp": "2026-12-06T01:20:02.805322+00:00",
+    "severity": "CRITICAL",
+    "alert_type": "OPS_TELEMETRY_THRESHOLD_DEVIATION",
+    "title": "Operations Threshold Monitor flagged 4 deviation(s): G-SRI [FICTIONAL]=0.72, S_sys [FICTIONAL]=0.925, Delta_drift=0.078, p(doom)_kernel [FICTIONAL]=0.0002",
+    "details": {
+      "deviations": [
+        {
+          "metric": "G-SRI [FICTIONAL]",
+          "observed": 0.72,
+          "threshold": 0.65,
+          "severity": "CRITICAL",
+          "risk_vector": "RV-COGNITIVE-DRIFT"
+        },
+        {
+          "metric": "S_sys [FICTIONAL]",
+          "observed": 0.925,
+          "threshold": 0.85,
+          "severity": "CRITICAL"
+        },
+        {
+          "metric": "Delta_drift",
+          "observed": 0.078,
+          "threshold": 0.05,
+          "severity": "WARNING"
+        },
+        {
+          "metric": "p(doom)_kernel [FICTIONAL]",
+          "observed": 0.0002,
+          "threshold": 0.0001,
+          "severity": "CRITICAL"
+        }
+      ],
+      "containment_steps": [
+        "[CONTAIN-GSRI] Engage PB-01 <=48ms cgroup throttle, clamp EAIP depth L<=2, and execute: Run CognitiveDriftDetector canary sweep, rollback checkpoint to vkFMv3-stable, and scrub cross-shard logits.",
+        "[CONTAIN-SSYS] Enable 4h ELEVATED hysteresis lock, isolate cross-cluster HNSW bridges, and initiate DORA Art. 19 / EU AI Act Art. 73 incident clock.",
+        "[CONTAIN-DRIFT] Run CognitiveDriftDetector canary sweep and stage checkpoint rollback to vkFMv3-stable.",
+        "[CONTAIN-PDOOM-KERNEL] Enforce hardware enclave air-gap lock, revoke external EAIP tool egress, and require 5-of-7 supervisory quorum sign-off before unsealing."
+      ]
+    },
+    "recommended_action": "[CONTAIN-GSRI] Engage PB-01 <=48ms cgroup throttle, clamp EAIP depth L<=2, and execute: Run CognitiveDriftDetector canary sweep, rollback checkpoint to vkFMv3-stable, and scrub cross-shard logits. | [CONTAIN-SSYS] Enable 4h ELEVATED hysteresis lock, isolate cross-cluster HNSW bridges, and initiate DORA Art. 19 / EU AI Act Art. 73 incident clock. | [CONTAIN-DRIFT] Run CognitiveDriftDetector canary sweep and stage checkpoint rollback to vkFMv3-stable. | [CONTAIN-PDOOM-KERNEL] Enforce hardware enclave air-gap lock, revoke external EAIP tool egress, and require 5-of-7 supervisory quorum sign-off before unsealing.",
+    "status": "ACTIVE_DISPATCHED",
+    "forensic_proof": {
+      "sha3_384_hash": "0b907e0a853fec84bd2e5cebfbf2fd88e71e5b4aab07b10081660f7c42f52913b6d5e4e7beefddc965d1ac82ab063c22",
+      "signature_fips_204": "mldsa87_0b907e0a853fec84bd2e5cebfbf2fd88e71e5b4aab07b10081660f7c42f52913b6d5e4e7beefddc965d1ac82ab063c22",
+      "pqc_standard": "NIST FIPS 204 (ML-DSA-87)"
+    },
+    "channel_dispatches": [
+      {
+        "dispatch_id": "DSP-SLACK-2805",
+        "timestamp": "2026-12-06T01:20:02.805422+00:00",
+        "channel_type": "SLACK",
+        "destination": "#omni-sentinel-critical-alerts",
+        "alert_id": "ALT-OPS_TE-20261206012002-502",
+        "alert_type": "OPS_TELEMETRY_THRESHOLD_DEVIATION",
+        "delivery_status": "DELIVERED_SIMULATED_SPOOL",
+        "payload_preview": "<!subteam^S01SECOPS|@secops-watchstanders> *[CRITICAL] Operations Threshold Monitor flagged 4 deviation(s): G-SRI [FICTIONAL]=0.72, S_sys [FICTIONAL]=0.925, Delta_drift=0.078, p(doom)_kernel [FICTIONAL]=0.0002*"
+      },
+      {
+        "dispatch_id": "DSP-EMAIL-2805",
+        "timestamp": "2026-12-06T01:20:02.805422+00:00",
+        "channel_type": "EMAIL_SMTP",
+        "destination": "secops-watchstander@omni-sentinel.org, ciso-escalation@omni-sentinel.org, supervisory-college-watch@gien.int",
+        "smtp_relay": "smtp.govcloud.omni-sentinel.internal:587",
+        "alert_id": "ALT-OPS_TE-20261206012002-502",
+        "alert_type": "OPS_TELEMETRY_THRESHOLD_DEVIATION",
+        "delivery_status": "DELIVERED_MIME_SIGNED",
+        "subject": "[CRITICAL] Omni-Sentinel Alert: OPS_TELEMETRY_THRESHOLD_DEVIATION (ALT-OPS_TE-20261206012002-502)",
+        "body_preview": "OMNI-SENTINEL COGNITIVE EXECUTION ENVIRONMENT - CRITICAL SECURITY NOTIFICATION\n==============================================================================\nAlert ID:          ALT-OPS_TE-20261206012002-502\nTimestamp (UTC):   2026-12-06T01:..."
+      }
+    ],
+    "dag_block_hash": "b720b74247748291d79bdfbd322fd2ed031f446b64da094a6c66686e5a7c84131d433bc58b2578a741f07f878cfe32e9"
+  },
+  {
+    "alert_id": "ALT-OPS_TE-20261206012002-500",
+    "timestamp": "2026-12-06T01:20:02.666351+00:00",
+    "severity": "CRITICAL",
+    "alert_type": "OPS_TELEMETRY_THRESHOLD_DEVIATION",
+    "title": "Operations Threshold Monitor flagged 3 deviation(s): S_sys [FICTIONAL]=0.925, Delta_drift=0.078, p(doom)_kernel [FICTIONAL]=0.00038",
+    "details": {
+      "deviations": [
+        {
+          "metric": "S_sys [FICTIONAL]",
+          "observed": 0.925,
+          "threshold": 0.85,
+          "severity": "CRITICAL"
+        },
+        {
+          "metric": "Delta_drift",
+          "observed": 0.078,
+          "threshold": 0.05,
+          "severity": "WARNING"
+        },
+        {
+          "metric": "p(doom)_kernel [FICTIONAL]",
+          "observed": 0.00038,
+          "threshold": 0.0001,
+          "severity": "CRITICAL"
+        }
+      ],
+      "containment_steps": [
+        "[CONTAIN-SSYS] Enable 4h ELEVATED hysteresis lock, isolate cross-cluster HNSW bridges, and initiate DORA Art. 19 / EU AI Act Art. 73 incident clock.",
+        "[CONTAIN-DRIFT] Run CognitiveDriftDetector canary sweep and stage checkpoint rollback to vkFMv3-stable.",
+        "[CONTAIN-PDOOM-KERNEL] Enforce hardware enclave air-gap lock, revoke external EAIP tool egress, and require 5-of-7 supervisory quorum sign-off before unsealing."
+      ]
+    },
+    "recommended_action": "[CONTAIN-SSYS] Enable 4h ELEVATED hysteresis lock, isolate cross-cluster HNSW bridges, and initiate DORA Art. 19 / EU AI Act Art. 73 incident clock. | [CONTAIN-DRIFT] Run CognitiveDriftDetector canary sweep and stage checkpoint rollback to vkFMv3-stable. | [CONTAIN-PDOOM-KERNEL] Enforce hardware enclave air-gap lock, revoke external EAIP tool egress, and require 5-of-7 supervisory quorum sign-off before unsealing.",
+    "status": "ACTIVE_DISPATCHED",
+    "forensic_proof": {
+      "sha3_384_hash": "420f7403ace00e90a3399593164475a44dfcf89a079ef6a19bdf55777cb7b192a21e03c1492c1001546802d172ca3990",
+      "signature_fips_204": "mldsa87_420f7403ace00e90a3399593164475a44dfcf89a079ef6a19bdf55777cb7b192a21e03c1492c1001546802d172ca3990",
+      "pqc_standard": "NIST FIPS 204 (ML-DSA-87)"
+    },
+    "channel_dispatches": [
+      {
+        "dispatch_id": "DSP-SLACK-2666",
+        "timestamp": "2026-12-06T01:20:02.666530+00:00",
+        "channel_type": "SLACK",
+        "destination": "#omni-sentinel-critical-alerts",
+        "alert_id": "ALT-OPS_TE-20261206012002-500",
+        "alert_type": "OPS_TELEMETRY_THRESHOLD_DEVIATION",
+        "delivery_status": "DELIVERED_SIMULATED_SPOOL",
+        "payload_preview": "<!subteam^S01SECOPS|@secops-watchstanders> *[CRITICAL] Operations Threshold Monitor flagged 3 deviation(s): S_sys [FICTIONAL]=0.925, Delta_drift=0.078, p(doom)_kernel [FICTIONAL]=0.00038*"
+      },
+      {
+        "dispatch_id": "DSP-EMAIL-2666",
+        "timestamp": "2026-12-06T01:20:02.666530+00:00",
+        "channel_type": "EMAIL_SMTP",
+        "destination": "secops-watchstander@omni-sentinel.org, ciso-escalation@omni-sentinel.org, supervisory-college-watch@gien.int",
+        "smtp_relay": "smtp.govcloud.omni-sentinel.internal:587",
+        "alert_id": "ALT-OPS_TE-20261206012002-500",
+        "alert_type": "OPS_TELEMETRY_THRESHOLD_DEVIATION",
+        "delivery_status": "DELIVERED_MIME_SIGNED",
+        "subject": "[CRITICAL] Omni-Sentinel Alert: OPS_TELEMETRY_THRESHOLD_DEVIATION (ALT-OPS_TE-20261206012002-500)",
+        "body_preview": "OMNI-SENTINEL COGNITIVE EXECUTION ENVIRONMENT - CRITICAL SECURITY NOTIFICATION\n==============================================================================\nAlert ID:          ALT-OPS_TE-20261206012002-500\nTimestamp (UTC):   2026-12-06T01:..."
+      }
+    ],
+    "dag_block_hash": "89fc4e4b0b27477f14af07a9cc9c3fd1a8a514d5960688b937f81b97694bd009c0b271ac2499d17b657ff484c6a1de27"
+  }
+]

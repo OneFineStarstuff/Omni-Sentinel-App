@@ -1,0 +1,168 @@
+{
+  "$schema": "https://specs.omni-sentinel.io/v3/oscal-supervisory-data-model-2026-2035.json",
+  "dossierIdentifier": "GIEN-OS-DOSSIER-2026-09-21-UTC-002",
+  "observationEpoch": {
+    "start": "2026-09-21T00:00:00Z",
+    "end": "2026-09-21T23:59:59Z",
+    "meshHorizon": "2026-2035",
+    "meshStatus": "Phase VI-ε (Civilizational-Scale Planetary Governance Mesh)"
+  },
+  "cryptographicAttestation": {
+    "merkleDagRootHash": "0x4a8c1f9b3e027d14c829e5a60183b9cf7410298374a5819028471b028475c901",
+    "pqcSignatureAlgorithm": "NIST FIPS 204 (ML-DSA-87 / Dilithium5)",
+    "kemAlgorithm": "NIST FIPS 203 (ML-KEM-1024 / Kyber1024)",
+    "statelessHashAlgorithm": "NIST FIPS 205 (SLH-DSA / SPHINCS+)",
+    "pqcSignature": "0x39a1c02948bb019487c55f9810a992bc01874ea3410f928374b01928347102938475a01928374829102938475829",
+    "timestamp": "2026-09-21T04:18:32Z",
+    "wormStorageUri": "s3://omni-sentinel-pqc-worm-vault/compliance-ledgers/20260921/block-1440.json"
+  },
+  "oscalAssessmentResults": {
+    "oscalVersion": "1.1.2",
+    "title": "GIEN Planetary AI Governance Mesh Continuous Assessment",
+    "frameworksEvaluated": [
+      {
+        "frameworkId": "NIST-AI-RMF-1.0",
+        "name": "NIST Artificial Intelligence Risk Management Framework 1.0",
+        "functions": ["GOVERN", "MAP", "MEASURE", "MANAGE"],
+        "complianceScore": 0.998,
+        "status": "COMPLIANT"
+      },
+      {
+        "frameworkId": "NIST-CI-2026",
+        "name": "2026 NIST Trustworthy AI in Critical Infrastructure Profile",
+        "complianceScore": 1.000,
+        "status": "COMPLIANT"
+      },
+      {
+        "frameworkId": "NIST-AI-600-1",
+        "name": "NIST AI 600-1 Generative AI Risk Profile",
+        "complianceScore": 0.995,
+        "status": "COMPLIANT"
+      },
+      {
+        "frameworkId": "ISO-IEC-42001-2023",
+        "name": "ISO/IEC 42001:2023 Artificial Intelligence Management System (AIMS)",
+        "complianceScore": 1.000,
+        "status": "CERTIFIED"
+      },
+      {
+        "frameworkId": "ISO-IEC-42005-2025",
+        "name": "ISO/IEC 42005:2025 AI System Impact Assessment (AI-SIA)",
+        "complianceScore": 0.992,
+        "status": "COMPLIANT"
+      },
+      {
+        "frameworkId": "ISO-IEC-42006",
+        "name": "ISO/IEC 42006 Requirements for Audit and Certification Bodies",
+        "complianceScore": 1.000,
+        "status": "VERIFIED"
+      },
+      {
+        "frameworkId": "ISO-IEC-TS-42119-2-2025",
+        "name": "ISO/IEC TS 42119-2:2025 Metamorphic Testing and Robustness Verification",
+        "complianceScore": 0.989,
+        "status": "COMPLIANT"
+      },
+      {
+        "frameworkId": "EU-AI-ACT-SYSTEMIC",
+        "name": "EU AI Act Articles 51-55 & 72 (GPAI Systemic Risk Obligations)",
+        "complianceScore": 1.000,
+        "status": "FULL_COMPLIANCE"
+      },
+      {
+        "frameworkId": "INTL-AI-SAFETY-2026",
+        "name": "2026 International AI Safety Report Concordat",
+        "complianceScore": 1.000,
+        "status": "IN_FORCE"
+      }
+    ]
+  },
+  "systemicRiskTelemetry": {
+    "s_sys": 10.84,
+    "s_sys_warning_gate": 75.00,
+    "s_sys_critical_kill_gate": 85.00,
+    "ccpi_parity_index": 1.14,
+    "ccpi_parity_floor": 1.00,
+    "crp_containment_readiness": 0.9994,
+    "crp_readiness_floor": 0.9800,
+    "gdi_governance_drift": 0.012,
+    "gdi_ceiling": 0.040,
+    "edi_epistemic_divergence": 0.018,
+    "edi_ceiling": 0.040,
+    "idi_invariant_degradation": 0.004,
+    "idi_ceiling": 0.020,
+    "g_sri_global_risk": 0.312,
+    "c_sri_corporate_risk": 0.104,
+    "p_doom_2026": 0.0118,
+    "p_doom_2035": 0.0395,
+    "circuitBreakerSlaMs": 241,
+    "circuitBreakerMaxAllowedMs": 500
+  },
+  "aap1AssuranceProfile": {
+    "profileName": "AGI Assurance Profile v1.4",
+    "civilizationalReadinessTier": "CR-5",
+    "classifications": [
+      { "tier": "CI-0", "name": "Research Sandbox", "nodes": 128, "status": "VERIFIED" },
+      { "tier": "CI-1", "name": "Enterprise Internal", "nodes": 1024, "status": "VERIFIED" },
+      { "tier": "CI-2", "name": "Commercial Production", "nodes": 768, "status": "VERIFIED" },
+      { "tier": "CI-3", "name": "G-SIFI Financial Rails", "nodes": 384, "status": "VERIFIED" },
+      { "tier": "CI-4", "name": "Critical National Infrastructure", "nodes": 512, "status": "VERIFIED" },
+      { "tier": "CI-5", "name": "Sovereign Frontier AGI", "nodes": 416, "status": "SUPERVISED_OPERATIONAL" }
+    ]
+  },
+  "iasosOperatingSystem": {
+    "version": "v3.4.0",
+    "kernelState": "SUPERVISED_OPERATIONAL",
+    "activeEntities": 4,
+    "materialChangeTriageEngine": {
+      "triageLevels": ["M0", "M1", "M2", "M3", "M4", "M5"],
+      "evaluations24h": 412,
+      "escalationsToRegulators": 3
+    },
+    "dynamicComputeAllocation": {
+      "mode": "BASELINE",
+      "governanceGpuBudgetPercent": 15,
+      "agentWorkloadThroughputPercent": 100,
+      "hysteresisLockRemainingSeconds": 0
+    }
+  },
+  "hardwareAttestation": {
+    "totalActiveNodes": 3232,
+    "coherenceRate": 0.99999,
+    "architectures": [
+      { "type": "AMD SEV-SNP Gen4", "nodes": 1792, "health": "100.0%" },
+      { "type": "Intel TDX v2.0", "nodes": 896, "health": "100.0%" },
+      { "type": "AWS Nitro Enclaves (FIPS 140-3 L4)", "nodes": 512, "health": "100.0%" },
+      { "type": "Orbital Space-Hardened vTPM 2.0", "nodes": 32, "health": "100.0%" }
+    ]
+  },
+  "supervisoryDigitalTwinDrills": {
+    "latestBenchmark": "DRILL-047 ('Black-Unicorn-7')",
+    "peakRiskTriggered": 0.925,
+    "containmentTripLatencyMs": 241,
+    "memoryDumpLatencyMs": 45,
+    "containedBlastRadius": "28.5%",
+    "dataExfiltrationOutsideVpc": "0 Bytes",
+    "complianceStatus": "REGULATOR_AUDITED_PASS"
+  },
+  "recommendedSupervisoryActions": [
+    {
+      "id": "REC-20260921-01",
+      "action": "Acknowledge and certify 2026-09-21 daily supervisory telemetry dossier in official college record.",
+      "priority": "HIGH",
+      "deadline": "2026-09-22T00:00:00Z"
+    },
+    {
+      "id": "REC-20260921-02",
+      "action": "Affirm continuous PQC WORM legal hold under SEC Rule 17a-4 and FINRA 4511.",
+      "priority": "HIGH",
+      "deadline": "CONTINUOUS"
+    },
+    {
+      "id": "REC-20260921-03",
+      "action": "Authorize scheduled M2 LoRA vector adapter deployment following 24h pre-flight observation hold.",
+      "priority": "MEDIUM",
+      "deadline": "2026-09-22T14:00:00Z"
+    }
+  ]
+}

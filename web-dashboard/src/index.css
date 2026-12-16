@@ -1,0 +1,174 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .glow-cyan { box-shadow: 0 0 12px rgba(34, 211, 238, 0.15); }
+
+  @keyframes pulseSmooth {
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.62;
+      transform: scale(0.97);
+    }
+  }
+
+  @keyframes heartbeatBeat {
+    0%, 100% {
+      transform: scale(1);
+      opacity: 0.95;
+    }
+    14% {
+      transform: scale(1.16);
+      opacity: 1;
+    }
+    28% {
+      transform: scale(1);
+      opacity: 0.92;
+    }
+    42% {
+      transform: scale(1.1);
+      opacity: 1;
+    }
+    70% {
+      transform: scale(1);
+      opacity: 0.9;
+    }
+  }
+
+  @keyframes streamBorderGlow {
+    0%, 100% {
+      box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.12), 0 0 14px rgba(34, 211, 238, 0.08);
+    }
+    50% {
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.24), 0 0 22px rgba(34, 211, 238, 0.2);
+    }
+  }
+
+  @keyframes riskAlertGlow {
+    0%, 100% {
+      box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.16), 0 0 14px rgba(244, 63, 94, 0.1);
+    }
+    50% {
+      box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.3), 0 0 24px rgba(244, 63, 94, 0.24);
+    }
+  }
+
+  .animate-pulse-smooth {
+    animation: pulseSmooth 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .animate-heartbeat-beat {
+    animation: heartbeatBeat 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  .animate-stream-glow {
+    animation: streamBorderGlow 3s ease-in-out infinite;
+  }
+
+  .animate-risk-glow {
+    animation: riskAlertGlow 2.6s ease-in-out infinite;
+  }
+}
+
+/* Default Global Theme Class (.default) */
+html.default body,
+.default {
+  background-color: #020617;
+  color: #e2e8f0;
+}
+
+/* Cyberpunk Global Theme Overrides (.cyberpunk & .theme-cyberpunk) */
+html.theme-cyberpunk body,
+html.cyberpunk body,
+.cyberpunk {
+  background-color: #090214;
+  color: #f5d0fe;
+}
+
+html.theme-cyberpunk .bg-slate-950,
+html.theme-cyberpunk .bg-gray-950,
+.cyberpunk .bg-slate-950,
+.cyberpunk .bg-gray-950 {
+  background-color: #090214 !important;
+}
+
+html.theme-cyberpunk .bg-slate-900,
+html.theme-cyberpunk .bg-gray-900,
+.cyberpunk .bg-slate-900,
+.cyberpunk .bg-gray-900 {
+  background-color: #14052b !important;
+  box-shadow: 0 0 18px rgba(217, 70, 239, 0.12);
+}
+
+html.theme-cyberpunk .border-slate-800,
+html.theme-cyberpunk .border-gray-800,
+.cyberpunk .border-slate-800,
+.cyberpunk .border-gray-800 {
+  border-color: rgba(217, 70, 239, 0.45) !important;
+}
+
+html.theme-cyberpunk .text-cyan-400,
+html.theme-cyberpunk .text-indigo-400,
+.cyberpunk .text-cyan-400,
+.cyberpunk .text-indigo-400 {
+  color: #e879f9 !important;
+  text-shadow: 0 0 8px rgba(232, 121, 249, 0.35);
+}
+
+/* High-Contrast Global Theme Overrides (.high-contrast & .theme-high-contrast) */
+html.theme-high-contrast body,
+html.high-contrast body,
+.high-contrast {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+html.theme-high-contrast .bg-slate-950,
+html.theme-high-contrast .bg-slate-900,
+html.theme-high-contrast .bg-gray-950,
+html.theme-high-contrast .bg-gray-900,
+.high-contrast .bg-slate-950,
+.high-contrast .bg-slate-900,
+.high-contrast .bg-gray-950,
+.high-contrast .bg-gray-900 {
+  background-color: #000000 !important;
+}
+
+html.theme-high-contrast .border-slate-800,
+html.theme-high-contrast .border-slate-700,
+html.theme-high-contrast .border-gray-800,
+html.theme-high-contrast .border-gray-700,
+.high-contrast .border-slate-800,
+.high-contrast .border-slate-700,
+.high-contrast .border-gray-800,
+.high-contrast .border-gray-700 {
+  border-color: #facc15 !important;
+  border-width: 1.5px !important;
+}
+
+html.theme-high-contrast .text-slate-400,
+html.theme-high-contrast .text-slate-300,
+html.theme-high-contrast .text-slate-200,
+html.theme-high-contrast .text-gray-400,
+html.theme-high-contrast .text-gray-300,
+html.theme-high-contrast .text-gray-200,
+.high-contrast .text-slate-400,
+.high-contrast .text-slate-300,
+.high-contrast .text-slate-200,
+.high-contrast .text-gray-400,
+.high-contrast .text-gray-300,
+.high-contrast .text-gray-200 {
+  color: #ffffff !important;
+}
+
+html.theme-high-contrast .text-cyan-400,
+html.theme-high-contrast .text-indigo-400,
+.high-contrast .text-cyan-400,
+.high-contrast .text-indigo-400 {
+  color: #fde047 !important;
+  font-weight: 700 !important;
+}

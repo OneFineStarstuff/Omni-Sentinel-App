@@ -1,0 +1,12 @@
+{
+  "s_sys": 0.925,
+  "g_sri": 0.12,
+  "c_sri": 0.88,
+  "p_doom_2026": 0.0125,
+  "p_doom_kernel": 0.00038,
+  "delta_drift": 0.078,
+  "delta_oscal": 0.007,
+  "source": "mockData.ts_fallback",
+  "polled_utc": "2026-12-06T12:18:53.775603+00:00",
+  "override_applied": true
+}

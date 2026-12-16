@@ -1,0 +1,170 @@
+[
+  {
+    "alert_id": "ALT-G_SR-20260920035530-593",
+    "timestamp": "2026-09-20T03:55:30.117858+00:00",
+    "severity": "CRITICAL",
+    "alert_type": "G_SRI_CRITICAL_THRESHOLD_EXCEEDED",
+    "title": "Global Systemic Risk Index CRITICAL Breach: 0.890 >= 0.85",
+    "details": {
+      "metric": "Global Systemic Risk Index (G-SRI)",
+      "actual_value": 0.89,
+      "critical_threshold": 0.85,
+      "warning_threshold": 0.75,
+      "deviation_percentage": "+4.71%",
+      "sub_indices": {
+        "recursive_agent_contagion": 0.88,
+        "liquidity_order_cascade": 0.84,
+        "capability_overhang_p_doom": 0.18
+      },
+      "containment_mode_engaged": "TIER_1_CIRCUIT_BREAKER"
+    },
+    "recommended_action": "Execute immediate autonomous circuit-breaker. Quarantining agent sub-mesh and freeze cgroups.",
+    "status": "ACTIVE_UNRESOLVED",
+    "forensic_proof": {
+      "sha3_384_hash": "5ec8ba11b004d31df18e48d221b5672493f67e98363a2eaff2ca99ea54d588b94dad002553acb3ccd61c30efb49a43d8",
+      "signature_fips_204": "mldsa87_5ec8ba11b004d31df18e48d221b5672493f67e98363a2eaff2ca99ea54d588b94dad002553acb3ccd61c30efb49a43d8",
+      "pqc_standard": "NIST FIPS 204 (ML-DSA-87)"
+    },
+    "escalated_to_emergency": true,
+    "emergency_escalation_timestamp": "2026-10-29T09:57:30.648632+00:00",
+    "escalated_severity": "EMERGENCY_SCRAM",
+    "elapsed_unacknowledged_seconds": 3391320.5
+  },
+  {
+    "alert_id": "ALT-PQC_-20260920035533-595",
+    "timestamp": "2026-09-20T03:55:33.004266+00:00",
+    "severity": "CRITICAL",
+    "alert_type": "PQC_WORM_S3_COMMIT_FAILURE",
+    "title": "pqc_worm_logger.py Failed to Commit WORM Batch to AWS S3 Object Lock",
+    "details": {
+      "component": "pqc_worm_logger.py",
+      "target_s3_bucket": "s3://omni-sentinel-pqc-worm-audit",
+      "batch_id": "BATCH-PQC-20260920035532-0002",
+      "failure_reason": "S3 ObjectLockPutObjectFailed: Bucket compliance lock policy rejection",
+      "expected_retention_mode": "COMPLIANCE",
+      "signature_algorithm": "ML-DSA-87 (NIST FIPS 204)",
+      "exit_code": 1,
+      "consecutive_failures": 1
+    },
+    "recommended_action": "Engage secondary off-site HSM failover and verify S3 Object Lock PutObject LegalHold permissions.",
+    "status": "ACTIVE_UNRESOLVED",
+    "forensic_proof": {
+      "sha3_384_hash": "d04311e2f77b3a0808ff4087f8a2f09ee1df475281818dd11add50acc2407e33cb97546e962d347a4444eef4d497c3a2",
+      "signature_fips_204": "mldsa87_d04311e2f77b3a0808ff4087f8a2f09ee1df475281818dd11add50acc2407e33cb97546e962d347a4444eef4d497c3a2",
+      "pqc_standard": "NIST FIPS 204 (ML-DSA-87)"
+    },
+    "escalated_to_emergency": true,
+    "emergency_escalation_timestamp": "2026-10-29T09:57:30.648632+00:00",
+    "escalated_severity": "EMERGENCY_SCRAM",
+    "elapsed_unacknowledged_seconds": 3391317.6
+  },
+  {
+    "alert_id": "ALT-G_SR-20260920035644-681",
+    "timestamp": "2026-09-20T03:56:44.263262+00:00",
+    "severity": "CRITICAL",
+    "alert_type": "G_SRI_CRITICAL_THRESHOLD_EXCEEDED",
+    "title": "Global Systemic Risk Index CRITICAL Breach: 0.910 >= 0.85",
+    "details": {
+      "metric": "Global Systemic Risk Index (G-SRI)",
+      "actual_value": 0.91,
+      "critical_threshold": 0.85,
+      "warning_threshold": 0.75,
+      "deviation_percentage": "+7.06%",
+      "sub_indices": {
+        "recursive_agent_contagion": 0.88,
+        "liquidity_order_cascade": 0.84,
+        "capability_overhang_p_doom": 0.18
+      },
+      "containment_mode_engaged": "TIER_1_CIRCUIT_BREAKER"
+    },
+    "recommended_action": "Execute immediate autonomous circuit-breaker. Quarantining agent sub-mesh and freeze cgroups.",
+    "status": "ACTIVE_UNRESOLVED",
+    "forensic_proof": {
+      "sha3_384_hash": "3eececc13ae75bdd800b63399670cab0a031dbcf0c14cf44c7f654d07007846c4b4bd1c913276aacdc945188c3a19f0d",
+      "signature_fips_204": "mldsa87_3eececc13ae75bdd800b63399670cab0a031dbcf0c14cf44c7f654d07007846c4b4bd1c913276aacdc945188c3a19f0d",
+      "pqc_standard": "NIST FIPS 204 (ML-DSA-87)"
+    },
+    "escalated_to_emergency": true,
+    "emergency_escalation_timestamp": "2026-10-29T09:57:30.648632+00:00",
+    "escalated_severity": "EMERGENCY_SCRAM",
+    "elapsed_unacknowledged_seconds": 3391246.4
+  },
+  {
+    "alert_id": "ALT-PQC_-20261014194547-284",
+    "timestamp": "2026-10-14T19:45:47.914012+00:00",
+    "severity": "CRITICAL",
+    "alert_type": "PQC_WORM_S3_COMMIT_FAILURE",
+    "title": "pqc_worm_logger.py Failed to Commit WORM Batch to AWS S3 Object Lock",
+    "details": {
+      "component": "pqc_worm_logger.py",
+      "target_s3_bucket": "s3://omni-sentinel-pqc-worm-audit",
+      "batch_id": "BATCH-PQC-20261014194547-0007",
+      "failure_reason": "AWS S3 Object Lock 403 Access Denied",
+      "expected_retention_mode": "COMPLIANCE",
+      "signature_algorithm": "ML-DSA-87 (NIST FIPS 204)",
+      "exit_code": 1,
+      "consecutive_failures": 1
+    },
+    "recommended_action": "Engage secondary off-site HSM failover and verify S3 Object Lock PutObject LegalHold permissions.",
+    "status": "ACTIVE_UNRESOLVED",
+    "forensic_proof": {
+      "sha3_384_hash": "b0499ea9e03135d1a5d0d394fbe80d1bdcbdc14b78c2c9ddd7d88e532cd918a7a2d375d9a1d51af5204ff543a6677495",
+      "signature_fips_204": "mldsa87_b0499ea9e03135d1a5d0d394fbe80d1bdcbdc14b78c2c9ddd7d88e532cd918a7a2d375d9a1d51af5204ff543a6677495",
+      "pqc_standard": "NIST FIPS 204 (ML-DSA-87)"
+    },
+    "channel_dispatches": [
+      {
+        "dispatch_id": "DSP-SLACK-147914",
+        "timestamp": "2026-10-14T19:45:47.914221+00:00",
+        "channel_type": "SLACK",
+        "destination": "#omni-sentinel-critical-alerts",
+        "alert_id": "ALT-PQC_-20261014194547-284",
+        "alert_type": "PQC_WORM_S3_COMMIT_FAILURE",
+        "delivery_status": "DELIVERED_SIMULATED_SPOOL",
+        "payload_preview": "<!subteam^S01SECOPS|@secops-watchstanders> *[CRITICAL] pqc_worm_logger.py Failed to Commit WORM Batch to AWS S3 Object Lock*"
+      },
+      {
+        "dispatch_id": "DSP-EMAIL-147914",
+        "timestamp": "2026-10-14T19:45:47.914221+00:00",
+        "channel_type": "EMAIL_SMTP",
+        "destination": "secops-watchstander@omni-sentinel.org, ciso-escalation@omni-sentinel.org, supervisory-college-watch@gien.int",
+        "smtp_relay": "smtp.govcloud.omni-sentinel.internal:587",
+        "alert_id": "ALT-PQC_-20261014194547-284",
+        "alert_type": "PQC_WORM_S3_COMMIT_FAILURE",
+        "delivery_status": "DELIVERED_MIME_SIGNED",
+        "subject": "[CRITICAL] Omni-Sentinel Alert: PQC_WORM_S3_COMMIT_FAILURE (ALT-PQC_-20261014194547-284)",
+        "body_preview": "OMNI-SENTINEL COGNITIVE EXECUTION ENVIRONMENT - CRITICAL SECURITY NOTIFICATION\n==============================================================================\nAlert ID:          ALT-PQC_-20261014194547-284\nTimestamp (UTC):   2026-10-14T19:45..."
+      }
+    ],
+    "escalated_to_emergency": true,
+    "emergency_escalation_timestamp": "2026-10-29T09:57:30.648632+00:00",
+    "escalated_severity": "EMERGENCY_SCRAM",
+    "elapsed_unacknowledged_seconds": 1260702.7
+  },
+  {
+    "alert_id": "ALT-WORM-163495",
+    "alert_type": "PQC_WORM_COMMIT_DELAYED",
+    "severity": "CRITICAL",
+    "title": "WORM Audit Batch Commit Overdue (16583.6m > 30m threshold)",
+    "timestamp": "2026-10-26T08:09:23.495894+00:00",
+    "details": {
+      "target_bucket": "s3://omni-sentinel-pqc-worm-audit",
+      "last_batch_id": "BATCH-PQC-20261014194547-0007",
+      "last_commit_timestamp": "2026-10-14T19:45:47.885654+00:00",
+      "minutes_overdue": 16553.59,
+      "max_allowed_delay_minutes": 30
+    },
+    "recommended_action": "Inspect pqc_worm_logger daemon status, verify AWS S3 IAM credentials, and cycle HSM session handles.",
+    "acknowledged": false,
+    "forensic_proof": {
+      "sha3_384_hash": "98c90b0c1969b1ed544338f9013f4817be9b34d8f963e3218e0ddf8fdfb4e26ac2469ba8faa784799068c859529b8862",
+      "signature_fips_204": "mldsa87_98c90b0c1969b1ed544338f9013f4817be9b34d8f963e3218e0ddf8fdfb4e26ac2469ba8faa784799068c859529b8862",
+      "pqc_standard": "NIST FIPS 204 (ML-DSA-87)"
+    },
+    "dag_block_hash": "edfd3914726cbfe09e202c5f417f6e86b8f2c0efaff045ed667fd878ee1baea77c0fae742671322d95477ae0958c1572",
+    "escalated_to_emergency": true,
+    "emergency_escalation_timestamp": "2026-10-29T09:57:30.648632+00:00",
+    "escalated_severity": "EMERGENCY_SCRAM",
+    "elapsed_unacknowledged_seconds": 265687.2
+  }
+]

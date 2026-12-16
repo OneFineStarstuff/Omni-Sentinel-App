@@ -1,0 +1,32 @@
+{
+  "last_monitored_at": "2026-11-16T18:14:59.177623+00:00",
+  "status": "HEALTHY",
+  "designated_channels": {
+    "slack": "#omni-sentinel-critical-alerts",
+    "email": [
+      "secops-watchstander@omni-sentinel.org",
+      "ciso-escalation@omni-sentinel.org",
+      "supervisory-college-watch@gien.int"
+    ]
+  },
+  "gsri": {
+    "current_value": 0.34,
+    "warning_threshold": 0.75,
+    "critical_threshold": 0.85,
+    "status": "NOMINAL"
+  },
+  "pqc_logger": {
+    "status": "NOMINAL",
+    "last_batch_id": "BATCH-PQC-20261116181458-0011",
+    "last_commit_timestamp": "2026-11-16T18:14:58.756921+00:00",
+    "s3_bucket": "s3://omni-sentinel-pqc-worm-audit",
+    "s3_lock_mode": "COMPLIANCE",
+    "consecutive_failures": 0
+  },
+  "tee_tpm_attestation": {
+    "required_invariant": "PCR_MATCH=TRUE",
+    "status": "PCR_MATCH=TRUE"
+  },
+  "emerging_agi_containment_risks_count": 4,
+  "active_alerts_count": 0
+}

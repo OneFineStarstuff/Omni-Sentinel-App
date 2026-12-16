@@ -1,0 +1,6 @@
+{
+  "name": "Omni-Sentinel",
+  "description": "Enterprise-grade DevSecOps cockpit, cognitive attestation, and AGI/ASI governance dashboard for Omni-Sentinel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

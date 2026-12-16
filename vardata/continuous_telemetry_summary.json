@@ -1,0 +1,140 @@
+{
+  "generated_at_utc": "2026-11-23T10:29:52.432195+00:00",
+  "monitor": "sentinel_continuous_telemetry_watcher.py v1.0",
+  "overall_status": "CRITICAL",
+  "metrics_evaluated": 7,
+  "endpoints_probed": 4,
+  "flagged_metrics_count": 7,
+  "flagged_endpoints_count": 1,
+  "critical_observations": [
+    {
+      "metric": "s_sys",
+      "observed_value": 0.925,
+      "acceptable_range": [
+        0.0,
+        0.35
+      ],
+      "historical_mean": 0.245,
+      "z_score": 12.36,
+      "severity": "CRITICAL",
+      "reason": "Acceptable range [0.0, 0.35] ratio breached"
+    },
+    {
+      "metric": "g_sri",
+      "observed_value": 0.65,
+      "acceptable_range": [
+        0.0,
+        0.45
+      ],
+      "historical_mean": 0.23,
+      "z_score": 7.0,
+      "severity": "CRITICAL",
+      "reason": "Acceptable range [0.0, 0.45] ratio breached"
+    },
+    {
+      "metric": "c_sri",
+      "observed_value": 0.88,
+      "acceptable_range": [
+        0.0,
+        0.4
+      ],
+      "historical_mean": 0.26,
+      "z_score": 8.86,
+      "severity": "CRITICAL",
+      "reason": "Acceptable range [0.0, 0.4] ratio breached"
+    },
+    {
+      "metric": "ccr_i",
+      "observed_value": 0.65,
+      "acceptable_range": [
+        0.0,
+        0.55
+      ],
+      "historical_mean": 0.19,
+      "z_score": 5.41,
+      "severity": "CRITICAL",
+      "reason": "Acceptable range [0.0, 0.55] ratio breached"
+    },
+    {
+      "metric": "delta_drift",
+      "observed_value": 0.078,
+      "acceptable_range": [
+        0.0,
+        0.045
+      ],
+      "historical_mean": 0.025,
+      "z_score": 6.62,
+      "severity": "CRITICAL",
+      "reason": "Acceptable range [0.0, 0.045] rad/hr breached"
+    },
+    {
+      "metric": "p_doom_kernel",
+      "observed_value": 0.0125,
+      "acceptable_range": [
+        0.0,
+        0.05
+      ],
+      "historical_mean": 0.0018,
+      "z_score": 7.13,
+      "severity": "WARNING",
+      "reason": "Historical norm deviation |z|=7.13 >= 2.0"
+    },
+    {
+      "metric": "rtee_coherence",
+      "observed_value": 98.71,
+      "acceptable_range": [
+        99.5,
+        100.0
+      ],
+      "historical_mean": 99.94,
+      "z_score": -30.75,
+      "severity": "CRITICAL",
+      "reason": "Acceptable range [99.5, 100.0] % breached"
+    },
+    {
+      "service": "region4-vtpm-attestation-plane",
+      "url": "http://127.0.0.1:8082/enclaves/r4",
+      "http_status": 503,
+      "status": "DEGRADED",
+      "observed_latency_ms": 148.0,
+      "expected_latency_ms": 25.0,
+      "severity": "CRITICAL"
+    }
+  ],
+  "endpoint_statuses": [
+    {
+      "service": "telemetry-dashboard-api",
+      "url": "http://127.0.0.1:5173/health",
+      "http_status": 200,
+      "status": "UP",
+      "observed_latency_ms": 18.4,
+      "expected_latency_ms": 40.0
+    },
+    {
+      "service": "star-moe-routing-mesh",
+      "url": "http://127.0.0.1:8081/health",
+      "http_status": 200,
+      "status": "UP",
+      "observed_latency_ms": 14.2,
+      "expected_latency_ms": 25.0
+    },
+    {
+      "service": "region4-vtpm-attestation-plane",
+      "url": "http://127.0.0.1:8082/enclaves/r4",
+      "http_status": 503,
+      "status": "DEGRADED",
+      "observed_latency_ms": 148.0,
+      "expected_latency_ms": 25.0
+    },
+    {
+      "service": "pqc-worm-s3-commit-daemon",
+      "url": "http://127.0.0.1:8083/worm/status",
+      "http_status": 200,
+      "status": "UP",
+      "observed_latency_ms": 38.0,
+      "expected_latency_ms": 50.0
+    }
+  ],
+  "sha3_384_digest": "373810140548c5a696070fe350ac2ac1f8334d29da0daef8b53b0c4ca2ab980fc8b8022378141c8a313201cc6e6c9b12",
+  "signature_fips_204": "mldsa87_373810140548c5a696070fe350ac2ac1f8334d29da0daef8"
+}

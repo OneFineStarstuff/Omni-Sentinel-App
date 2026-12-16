@@ -1,0 +1,131 @@
+{
+  "entities": {
+    "SupervisoryAuditRecord": {
+      "title": "SupervisoryAuditRecord",
+      "description": "Signed GIEN SGR-028 supervisory briefing snapshot or security sandbox breach simulation record scoped to an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated user UID owning this supervisory record."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the SGR-028 supervisory snapshot or sandbox scenario."
+        },
+        "recordType": {
+          "type": "string",
+          "enum": ["SNAPSHOT_EXPORT", "SECURITY_SANDBOX_BREACH", "SGR_028_FILING"],
+          "description": "Category of the supervisory audit record."
+        },
+        "roleView": {
+          "type": "string",
+          "description": "Active GIEN role view when record was created."
+        },
+        "pqcSignatureHash": {
+          "type": "string",
+          "description": "Simulated FIPS 204 ML-DSA-87 / FIPS 205 SLH-DSA-256s Merkle-DAG signature."
+        },
+        "sSysScore": {
+          "type": "number",
+          "description": "Composite Systemic Risk Index S_sys at record creation."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when record was created via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when record was last updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "recordType",
+        "roleView",
+        "pqcSignatureHash",
+        "sSysScore",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PQCRemediationTask": {
+      "title": "PQCRemediationTask",
+      "description": "Manual engineering remediation task assigned to an identified PQC WORM audit failure or pending S3 Object Lock batch.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated user UID owning this remediation workflow item."
+        },
+        "batchId": {
+          "type": "string",
+          "description": "Identifier of the affected PQC WORM audit batch."
+        },
+        "failureReason": {
+          "type": "string",
+          "description": "Observed PQC verification or S3 Object Lock failure diagnostic."
+        },
+        "assignee": {
+          "type": "string",
+          "description": "Assigned platform/cryptography engineer responsible for closure."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["CRITICAL", "HIGH", "MEDIUM"],
+          "description": "Escalation priority."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["OPEN", "IN_PROGRESS", "VERIFIED_CLOSED"],
+          "description": "Automated and manual remediation lifecycle state."
+        },
+        "remediationAction": {
+          "type": "string",
+          "description": "Prescribed engineering steps to restore PQC WORM integrity."
+        },
+        "slaTargetUtc": {
+          "type": "string",
+          "description": "ISO-8601 UTC deadline for completion."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "batchId",
+        "failureReason",
+        "assignee",
+        "priority",
+        "status",
+        "remediationAction",
+        "slaTargetUtc",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/audit_records/{recordId}": {
+      "schema": {
+        "$ref": "#/entities/SupervisoryAuditRecord"
+      },
+      "description": "Per-user isolated collection of GIEN supervisory snapshot exports, security sandbox simulations, and SGR-028 filings."
+    },
+    "/users/{userId}/pqc_remediation_tasks/{taskId}": {
+      "schema": {
+        "$ref": "#/entities/PQCRemediationTask"
+      },
+      "description": "Per-user isolated PQC audit failure remediation tasks managed inside AuditActionWorkflow."
+    }
+  }
+}

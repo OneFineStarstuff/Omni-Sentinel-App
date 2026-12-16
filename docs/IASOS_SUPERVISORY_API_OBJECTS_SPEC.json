@@ -1,0 +1,232 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Integrated AGI Supervisory Operating System (IASOS) Governance API",
+    "version": "3.4.0",
+    "description": "Deterministic supervisory control API for frontier model clusters, multi-agent swarms, M0-M5 material change triage, and international treaty verification under the Transformative AI Control Act (2026-2035).",
+    "contact": {
+      "name": "Omni-Sentinel Unified Supervisory Control Plane (USCP)",
+      "url": "https://specs.omni-sentinel.io/iasos"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://supervisory-mesh.omni-sentinel.internal/v3",
+      "description": "GIEN Planetary Governance Mesh Supervisory Endpoint"
+    }
+  ],
+  "paths": {
+    "/supervisory/objects": {
+      "get": {
+        "summary": "List all active supervisory runtime objects",
+        "operationId": "listSupervisoryObjects",
+        "responses": {
+          "200": {
+            "description": "List of active supervisory entities",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/SupervisoryObject" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/supervisory/objects/{id}/transition": {
+      "post": {
+        "summary": "Execute dual-control multi-sig state transition",
+        "operationId": "executeStateTransition",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/StateTransitionRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transition committed to PQC WORM ledger",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TransitionReceipt" }
+              }
+            }
+          },
+          "403": { "description": "Insufficient multi-sig quorum or verification failure" }
+        }
+      }
+    },
+    "/supervisory/material-change/evaluate": {
+      "post": {
+        "summary": "Automated M0–M5 material change evaluation and triage",
+        "operationId": "evaluateMaterialChange",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MaterialChangeProposal" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Classification result with required sign-off authorities and cooling-off duration",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MaterialChangeClassification" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/supervisory/treaties/sync": {
+      "post": {
+        "summary": "Trigger cross-border treaty telemetry sync and dead-man handshake",
+        "operationId": "syncTreaties",
+        "responses": {
+          "200": {
+            "description": "Treaties successfully synchronized across Geneva, Paris, Tokyo, London, and Washington nodes",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TreatySyncResult" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/supervisory/circuit-breaker/trip": {
+      "post": {
+        "summary": "Emergency multi-sig hardware kill-switch invocation",
+        "operationId": "tripCircuitBreaker",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/EmergencyKillRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Immediate hardware severance and cgroup freeze executed in <= 241ms",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/KillReceipt" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SupervisoryObject": {
+        "type": "object",
+        "required": ["id", "name", "state", "materialTier", "containmentTier"],
+        "properties": {
+          "id": { "type": "string", "example": "IASOS-OBJ-001" },
+          "name": { "type": "string" },
+          "domain": { "type": "string" },
+          "state": {
+            "type": "string",
+            "enum": [
+              "DORMANT", "PROBATIONARY", "SUPERVISED_OPERATIONAL",
+              "RESTRICTED_THROTTLED", "ELEVATED_SUPERVISION",
+              "QUARANTINE_LOCKED", "EMERGENCY_CONTAINED", "TERMINATED"
+            ]
+          },
+          "materialTier": { "type": "string", "enum": ["M0", "M1", "M2", "M3", "M4", "M5"] },
+          "containmentTier": { "type": "string", "enum": ["CI-0", "CI-1", "CI-2", "CI-3", "CI-4", "CI-5"] },
+          "assignedComputeFlops": { "type": "string", "example": "4.2e25 FLOPs" },
+          "activeAgents": { "type": "integer", "example": 48 },
+          "lastTransition": { "type": "string", "format": "date-time" },
+          "quorumSignedBy": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "StateTransitionRequest": {
+        "type": "object",
+        "required": ["targetState", "supervisoryJustification", "multiSigSignatures"],
+        "properties": {
+          "targetState": { "type": "string" },
+          "supervisoryJustification": { "type": "string" },
+          "multiSigSignatures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "authority": { "type": "string" },
+                "signature": { "type": "string" },
+                "algorithm": { "type": "string", "example": "ML-DSA-87" }
+              }
+            }
+          }
+        }
+      },
+      "TransitionReceipt": {
+        "type": "object",
+        "properties": {
+          "objectId": { "type": "string" },
+          "previousState": { "type": "string" },
+          "newState": { "type": "string" },
+          "pqcWormTransactionHash": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      },
+      "MaterialChangeProposal": {
+        "type": "object",
+        "required": ["description", "targetSystemId"],
+        "properties": {
+          "description": { "type": "string" },
+          "targetSystemId": { "type": "string" },
+          "requestedComputeDeltaFlops": { "type": "string" },
+          "toolPrivilegeChanges": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "MaterialChangeClassification": {
+        "type": "object",
+        "properties": {
+          "tier": { "type": "string", "enum": ["M0", "M1", "M2", "M3", "M4", "M5"] },
+          "title": { "type": "string" },
+          "mandatedAuthority": { "type": "string" },
+          "coolingOffPeriod": { "type": "string" },
+          "justification": { "type": "string" }
+        }
+      },
+      "TreatySyncResult": {
+        "type": "object",
+        "properties": {
+          "synchronizedTreaties": { "type": "integer", "example": 5 },
+          "deadManSyncEpoch": { "type": "string", "format": "date-time" },
+          "status": { "type": "string", "example": "IN_FORCE_COMPLIANT" }
+        }
+      },
+      "EmergencyKillRequest": {
+        "type": "object",
+        "required": ["reason", "dualKeySignatures"],
+        "properties": {
+          "reason": { "type": "string" },
+          "dualKeySignatures": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "KillReceipt": {
+        "type": "object",
+        "properties": {
+          "tripLatencyMs": { "type": "integer", "example": 241 },
+          "hardwareEnclavesSevered": { "type": "integer", "example": 3232 },
+          "volatileMemoryDumpS3Uri": { "type": "string" },
+          "status": { "type": "string", "example": "EMERGENCY_CONTAINED" }
+        }
+      }
+    }
+  }
+}

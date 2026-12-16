@@ -1,0 +1,180 @@
+{
+  "generated_at_utc": "2026-12-06T09:57:39.730344+00:00",
+  "report_date": "2026-12-06",
+  "evaluation_window": {
+    "window_start_utc": "2026-12-05 09:00 UTC",
+    "window_end_utc": "2026-12-06 09:00 UTC",
+    "label": "2026-12-05 09:00 UTC -> 2026-12-06 09:00 UTC"
+  },
+  "telemetry_source": "mockData.ts_fallback",
+  "telemetry_provenance": "SIMULATED / PLACEHOLDER",
+  "telemetry": {
+    "s_sys": 0.925,
+    "g_sri": 0.12,
+    "c_sri": 0.88,
+    "p_doom_2026": 0.0125,
+    "p_doom_kernel": 0.00038,
+    "delta_drift": 0.078,
+    "delta_oscal": 0.007,
+    "source": "mockData.ts_fallback",
+    "polled_utc": "2026-12-06T09:57:39.746645+00:00",
+    "override_applied": true
+  },
+  "gsri_state": "NOMINAL",
+  "gsri_stats_rolling": {
+    "sample_count": 16,
+    "min_gsri": 0.118,
+    "mean_gsri": 0.2614,
+    "peak_gsri": 0.72
+  },
+  "gsri_thresholds": {
+    "warning": 0.4,
+    "critical": 0.65
+  },
+  "recent_gsri_alerts": [],
+  "audit_events_scanned": 32,
+  "tee_health": {
+    "checked_at_utc": "2026-12-06T09:57:39.746824+00:00",
+    "all_pcr_match_true": true,
+    "pcr_match_status": "TRUE",
+    "total_nodes": 7,
+    "verified_count": 7,
+    "violated_count": 0,
+    "attestation_density_pct": 100.0,
+    "verified_nodes": [
+      {
+        "node_id": "TEE-AMD-01",
+        "name": "Primary Sovereign Reasoning Node (AMD SEV-SNP)",
+        "enclave_type": "AMD_SEV_SNP",
+        "pcr_register": "PCR[10] / VMSA",
+        "pcr_match": "TRUE",
+        "digest_parity": true,
+        "latency_ms": 1.18,
+        "compliant": true
+      },
+      {
+        "node_id": "TEE-INTEL-02",
+        "name": "Gatekeeper Inference Trust Domain (Intel TDX 1.5)",
+        "enclave_type": "INTEL_TDX",
+        "pcr_register": "MRTD / RTMR[0..3]",
+        "pcr_match": "TRUE",
+        "digest_parity": true,
+        "latency_ms": 0.96,
+        "compliant": true
+      },
+      {
+        "node_id": "TEE-NITRO-03",
+        "name": "GovCloud PQC Key Signer Enclave (AWS Nitro)",
+        "enclave_type": "AWS_NITRO",
+        "pcr_register": "PCR[0..4] SHA-384",
+        "pcr_match": "TRUE",
+        "digest_parity": true,
+        "latency_ms": 1.74,
+        "compliant": true
+      },
+      {
+        "node_id": "TEE-TPM-04",
+        "name": "Root Physical Security Module (TPM 2.0 / HSM)",
+        "enclave_type": "TPM_2_0_HSM",
+        "pcr_register": "PCR[0] BIOS / PCR[7] SecureBoot / PCR[10] IMA",
+        "pcr_match": "TRUE",
+        "digest_parity": true,
+        "latency_ms": 0.42,
+        "compliant": true
+      },
+      {
+        "node_id": "TEE-EDGE-05",
+        "name": "Air-Gapped Watchstander Terminal (Apple SEP / ARM)",
+        "enclave_type": "APPLE_SEP",
+        "pcr_register": "SEP UID Hardware Keyring",
+        "pcr_match": "TRUE",
+        "digest_parity": true,
+        "latency_ms": 0.69,
+        "compliant": true
+      },
+      {
+        "node_id": "RTEE-GPU-06",
+        "name": "NVIDIA H100/B200 Confidential GPU (CC-On SPDM)",
+        "enclave_type": "NVIDIA_CC_GPU",
+        "pcr_register": "SPDM RIM / VRAM Attestation Measurement",
+        "pcr_match": "TRUE",
+        "digest_parity": true,
+        "latency_ms": 1.42,
+        "compliant": true
+      },
+      {
+        "node_id": "VTPM-K8S-07",
+        "name": "Kubernetes Control-Plane Confidential vTPM 2.0",
+        "enclave_type": "K8S_VTPM_2_0",
+        "pcr_register": "PCR[0,2,7,11] Measured Boot + OPA Policy",
+        "pcr_match": "TRUE",
+        "digest_parity": true,
+        "latency_ms": 0.58,
+        "compliant": true
+      }
+    ],
+    "violated_nodes": []
+  },
+  "worm_status": {
+    "checked_at_utc": "2026-12-06T09:57:39.746934+00:00",
+    "worm_compliant": false,
+    "status": "NON_COMPLIANT",
+    "s3_bucket": "s3://omni-sentinel-pqc-worm-audit",
+    "total_batches": 12,
+    "committed_locked_batches": 10,
+    "failed_batches_in_history": 2,
+    "latest_batch_id": "BATCH-PQC-20261202115520-0012",
+    "latest_batch_status": "COMMITTED_LOCKED",
+    "last_commit_timestamp": "2026-12-02T11:55:20.138840+00:00",
+    "minutes_since_last_commit": 5642.33,
+    "max_allowed_delay_minutes": 30,
+    "schedule_sla_met": false,
+    "s3_object_lock_config": {
+      "config_verified": true,
+      "bucket": "omni-sentinel-pqc-worm-audit",
+      "object_lock_enabled": "Enabled",
+      "versioning_status": "Enabled",
+      "bucket_default_mode": "COMPLIANCE",
+      "bucket_retention_years": 10.0,
+      "batch_retention_mode": "COMPLIANCE",
+      "batch_legal_hold": true,
+      "probe": {
+        "attempted": false,
+        "source": "local_policy_manifest"
+      }
+    },
+    "issues": [
+      "Latest pqc_worm_logger.py batch commit (BATCH-PQC-20261202115520-0012) is 5642.33m old (exceeds 30m SLA)."
+    ]
+  },
+  "deviations": [
+    {
+      "id": "DEV-SSYS-02",
+      "severity": "CRITICAL",
+      "domain": "Macro Systemic Index S_sys [FICTIONAL / SIMULATED]",
+      "observation": "S_sys=0.9250 exceeds nominal ceiling 0.35 (SCRAM gate 0.85).",
+      "remediation": "Maintain Tier-1 autonomous compute throttle, partition cross-institution EAIP RPC bridges, and track DORA Art. 19 classification readiness."
+    },
+    {
+      "id": "DEV-DRIFT-03",
+      "severity": "HIGH",
+      "domain": "Cognitive Representation Drift (Delta_drift) [SIMULATED]",
+      "observation": "Observed Delta_drift=0.0780 vs SLA bound < 0.0500.",
+      "remediation": "Execute CognitiveDriftDetector canary sweep, verify StaR-MoE entropy H(R) >= 6.85 bits, and prepare rollback to attested checkpoint vkFMv3-stable."
+    },
+    {
+      "id": "DEV-TEE-HIST-05",
+      "severity": "ADVISORY",
+      "domain": "TEE/TPM Log History Audit",
+      "observation": "1 historical TEE_TPM_PCR_MATCH_FALSE event(s) present in `incident_audit_stream.jsonl` (current live hardware state is 100% PCR_MATCH=TRUE).",
+      "remediation": "Retain historical mismatch forensic trace in WORM audit archive and confirm GIEN-ZTAI-02 firmware patch parity across all cluster tiers."
+    },
+    {
+      "id": "DEV-WORM-06",
+      "severity": "HIGH",
+      "domain": "AWS S3 Object Lock WORM Compliance (SEC Rule 17a-4 / FIPS 204)",
+      "observation": "Latest pqc_worm_logger.py batch commit (BATCH-PQC-20261202115520-0012) is 5642.33m old (exceeds 30m SLA).",
+      "remediation": "Run `python3 pqc_worm_logger.py` to commit a fresh ML-DSA-87 COMPLIANCE batch, verify IAM `s3:PutObjectRetention` & Legal Hold, and confirm cron interval <= 30m."
+    }
+  ]
+}

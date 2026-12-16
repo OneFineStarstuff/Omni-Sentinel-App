@@ -1,0 +1,90 @@
+[
+  {
+    "dispatch_id": "DSP-SLACK-533776",
+    "timestamp": "2026-12-06T12:18:53.776461+00:00",
+    "channel_type": "SLACK",
+    "destination": "#omni-sentinel-critical-alerts",
+    "alert_id": "ALT-STREAM-20261206121853-248",
+    "alert_type": "STREAM_60S_GSRI_OR_TEE_BREACH",
+    "delivery_status": "DELIVERED_SIMULATED_SPOOL",
+    "payload_preview": "<!subteam^S01SECOPS|@secops-watchstanders> *[CRITICAL] 60s Stream Monitor Breach: G-SRI=0.7200 >= crit 0.65 | TEE/TPM PCR_MATCH=FALSE (TEE-INTEL-02)*"
+  },
+  {
+    "dispatch_id": "DSP-EMAIL-533776",
+    "timestamp": "2026-12-06T12:18:53.776461+00:00",
+    "channel_type": "EMAIL_SMTP",
+    "destination": "secops-watchstander@omni-sentinel.org, ciso-escalation@omni-sentinel.org, supervisory-college-watch@gien.int",
+    "smtp_relay": "smtp.govcloud.omni-sentinel.internal:587",
+    "alert_id": "ALT-STREAM-20261206121853-248",
+    "alert_type": "STREAM_60S_GSRI_OR_TEE_BREACH",
+    "delivery_status": "DELIVERED_MIME_SIGNED",
+    "subject": "[CRITICAL] Omni-Sentinel Alert: STREAM_60S_GSRI_OR_TEE_BREACH (ALT-STREAM-20261206121853-248)",
+    "body_preview": "OMNI-SENTINEL COGNITIVE EXECUTION ENVIRONMENT - CRITICAL SECURITY NOTIFICATION\n==============================================================================\nAlert ID:          ALT-STREAM-20261206121853-248\nTimestamp (UTC):   2026-12-06T12:..."
+  },
+  {
+    "dispatch_id": "DSP-SLACK-508077",
+    "timestamp": "2026-12-06T12:18:28.077406+00:00",
+    "channel_type": "SLACK",
+    "destination": "#omni-sentinel-critical-alerts",
+    "alert_id": "ALT-STREAM-20261206121828-241",
+    "alert_type": "STREAM_60S_GSRI_OR_TEE_BREACH",
+    "delivery_status": "DELIVERED_SIMULATED_SPOOL",
+    "payload_preview": "<!subteam^S01SECOPS|@secops-watchstanders> *[CRITICAL] 60s Stream Monitor Breach: G-SRI=0.7200 >= crit 0.65 | TEE/TPM PCR_MATCH=FALSE (TEE-INTEL-02)*"
+  },
+  {
+    "dispatch_id": "DSP-EMAIL-508077",
+    "timestamp": "2026-12-06T12:18:28.077406+00:00",
+    "channel_type": "EMAIL_SMTP",
+    "destination": "secops-watchstander@omni-sentinel.org, ciso-escalation@omni-sentinel.org, supervisory-college-watch@gien.int",
+    "smtp_relay": "smtp.govcloud.omni-sentinel.internal:587",
+    "alert_id": "ALT-STREAM-20261206121828-241",
+    "alert_type": "STREAM_60S_GSRI_OR_TEE_BREACH",
+    "delivery_status": "DELIVERED_MIME_SIGNED",
+    "subject": "[CRITICAL] Omni-Sentinel Alert: STREAM_60S_GSRI_OR_TEE_BREACH (ALT-STREAM-20261206121828-241)",
+    "body_preview": "OMNI-SENTINEL COGNITIVE EXECUTION ENVIRONMENT - CRITICAL SECURITY NOTIFICATION\n==============================================================================\nAlert ID:          ALT-STREAM-20261206121828-241\nTimestamp (UTC):   2026-12-06T12:..."
+  },
+  {
+    "dispatch_id": "DSP-SLACK-2805",
+    "timestamp": "2026-12-06T01:20:02.805422+00:00",
+    "channel_type": "SLACK",
+    "destination": "#omni-sentinel-critical-alerts",
+    "alert_id": "ALT-OPS_TE-20261206012002-502",
+    "alert_type": "OPS_TELEMETRY_THRESHOLD_DEVIATION",
+    "delivery_status": "DELIVERED_SIMULATED_SPOOL",
+    "payload_preview": "<!subteam^S01SECOPS|@secops-watchstanders> *[CRITICAL] Operations Threshold Monitor flagged 4 deviation(s): G-SRI [FICTIONAL]=0.72, S_sys [FICTIONAL]=0.925, Delta_drift=0.078, p(doom)_kernel [FICTIONAL]=0.0002*"
+  },
+  {
+    "dispatch_id": "DSP-EMAIL-2805",
+    "timestamp": "2026-12-06T01:20:02.805422+00:00",
+    "channel_type": "EMAIL_SMTP",
+    "destination": "secops-watchstander@omni-sentinel.org, ciso-escalation@omni-sentinel.org, supervisory-college-watch@gien.int",
+    "smtp_relay": "smtp.govcloud.omni-sentinel.internal:587",
+    "alert_id": "ALT-OPS_TE-20261206012002-502",
+    "alert_type": "OPS_TELEMETRY_THRESHOLD_DEVIATION",
+    "delivery_status": "DELIVERED_MIME_SIGNED",
+    "subject": "[CRITICAL] Omni-Sentinel Alert: OPS_TELEMETRY_THRESHOLD_DEVIATION (ALT-OPS_TE-20261206012002-502)",
+    "body_preview": "OMNI-SENTINEL COGNITIVE EXECUTION ENVIRONMENT - CRITICAL SECURITY NOTIFICATION\n==============================================================================\nAlert ID:          ALT-OPS_TE-20261206012002-502\nTimestamp (UTC):   2026-12-06T01:..."
+  },
+  {
+    "dispatch_id": "DSP-SLACK-2666",
+    "timestamp": "2026-12-06T01:20:02.666530+00:00",
+    "channel_type": "SLACK",
+    "destination": "#omni-sentinel-critical-alerts",
+    "alert_id": "ALT-OPS_TE-20261206012002-500",
+    "alert_type": "OPS_TELEMETRY_THRESHOLD_DEVIATION",
+    "delivery_status": "DELIVERED_SIMULATED_SPOOL",
+    "payload_preview": "<!subteam^S01SECOPS|@secops-watchstanders> *[CRITICAL] Operations Threshold Monitor flagged 3 deviation(s): S_sys [FICTIONAL]=0.925, Delta_drift=0.078, p(doom)_kernel [FICTIONAL]=0.00038*"
+  },
+  {
+    "dispatch_id": "DSP-EMAIL-2666",
+    "timestamp": "2026-12-06T01:20:02.666530+00:00",
+    "channel_type": "EMAIL_SMTP",
+    "destination": "secops-watchstander@omni-sentinel.org, ciso-escalation@omni-sentinel.org, supervisory-college-watch@gien.int",
+    "smtp_relay": "smtp.govcloud.omni-sentinel.internal:587",
+    "alert_id": "ALT-OPS_TE-20261206012002-500",
+    "alert_type": "OPS_TELEMETRY_THRESHOLD_DEVIATION",
+    "delivery_status": "DELIVERED_MIME_SIGNED",
+    "subject": "[CRITICAL] Omni-Sentinel Alert: OPS_TELEMETRY_THRESHOLD_DEVIATION (ALT-OPS_TE-20261206012002-500)",
+    "body_preview": "OMNI-SENTINEL COGNITIVE EXECUTION ENVIRONMENT - CRITICAL SECURITY NOTIFICATION\n==============================================================================\nAlert ID:          ALT-OPS_TE-20261206012002-500\nTimestamp (UTC):   2026-12-06T01:..."
+  }
+]

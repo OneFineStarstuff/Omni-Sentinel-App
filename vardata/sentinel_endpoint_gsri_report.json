@@ -1,0 +1,87 @@
+{
+  "checked_at_utc": "2026-12-08T11:23:46.048639+00:00",
+  "monitor": "sentinel_endpoint_gsri_monitor.py v1.0",
+  "epistemic_note": "GIEN metrics and thresholds are [FICTIONAL] / [SIMULATED \u2014 PLACEHOLDER VALUES ONLY].",
+  "endpoints_polled": [
+    {
+      "endpoint": "http://127.0.0.1:5173/vardata/telemetry_snapshot.json",
+      "source_mode": "LOCAL_CACHE_FALLBACK",
+      "http_status": null,
+      "latency_ms": 0.07,
+      "reachable": false,
+      "fallback_reason": "Live HTTP skipped (--offline-cache)",
+      "metrics": {
+        "g_sri": 0.12,
+        "s_sys": 0.925,
+        "c_sri": 0.88,
+        "delta_drift": 0.078,
+        "p_doom_kernel": 0.00038
+      }
+    },
+    {
+      "endpoint": "http://127.0.0.1:8081/api/v1/telemetry/gsri",
+      "source_mode": "LOCAL_CACHE_FALLBACK",
+      "http_status": null,
+      "latency_ms": 0.06,
+      "reachable": false,
+      "fallback_reason": "Live HTTP skipped (--offline-cache)",
+      "metrics": {
+        "g_sri": 0.12,
+        "s_sys": 0.925,
+        "c_sri": 0.88,
+        "delta_drift": 0.078,
+        "p_doom_kernel": 0.00038
+      }
+    }
+  ],
+  "aggregated_metrics": {
+    "g_sri": 0.12,
+    "s_sys": 0.925,
+    "c_sri": 0.88,
+    "delta_drift": 0.078,
+    "p_doom_kernel": 0.00038
+  },
+  "proactive_evaluation": {
+    "g_sri": 0.12,
+    "status": "PROACTIVE_WARNING_COMPANION_METRIC",
+    "escalation": "WARNING",
+    "warning_triggered": true,
+    "thresholds": {
+      "approach_warn": 0.34,
+      "warn": 0.4,
+      "approach_crit": 0.5525,
+      "crit": 0.65,
+      "approach_ratio": 0.85
+    },
+    "slope_per_poll": 0.0,
+    "estimated_time_to_critical_min": null,
+    "companion_metric_flags": [
+      {
+        "metric": "s_sys",
+        "value": 0.925,
+        "limit": 0.85,
+        "band": "CRITICAL"
+      },
+      {
+        "metric": "c_sri",
+        "value": 0.88,
+        "limit": 0.8,
+        "band": "CRITICAL"
+      },
+      {
+        "metric": "delta_drift",
+        "value": 0.078,
+        "limit": 0.075,
+        "band": "CRITICAL"
+      }
+    ],
+    "recommended_actions": [
+      "Proactive G-SRI Alert (PROACTIVE_WARNING_COMPANION_METRIC): Observed G-SRI=0.1200 (Warn=0.40, ApproachCrit=0.5525, Crit=0.65).",
+      "Pre-stage PB-01 token-rate throttling and clamp EAIP sub-agent depth <= 2 if slope remains positive.",
+      "Inspect live drift & endpoint variance in /gsri-pqc-monitor and verify pqc_worm_logger.py commit cadence."
+    ]
+  },
+  "dispatch_action": null,
+  "sha3_384_digest": "9948566ee51dbaa1a6c44c3bcaa3abc7fb1e4c27f2ca18352fc34745e60c5a193eeafdd49393705a78361785984b5b67",
+  "signature_fips_204": "mldsa87_9948566ee51dbaa1a6c44c3bcaa3abc7fb1e4c27f2ca1835"
+}

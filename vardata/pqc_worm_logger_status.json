@@ -1,0 +1,11 @@
+{
+  "last_execution": "2026-12-02T11:55:20.138840+00:00",
+  "last_status": "SUCCESS",
+  "last_batch_id": "BATCH-PQC-20261202115520-0012",
+  "last_hash": "65353952ddda704d6e20781e18498b7c5ba9df54c42555210edbf60d83158695499118c10723cb48133a461165406d99",
+  "last_signature": "mldsa87_65353952ddda704d6e20781e18498b7c5ba9df54c42555210edbf60d83158695499118c10723cb48133a461165406d99",
+  "dag_hash": "7821cc51e368380f8455e633c703bbafc11835be58227424ec466f7c0be2b4cea33cab6d9b0bede5f5cd4f368a73a36c",
+  "error": null,
+  "consecutive_failures": 0,
+  "next_scheduled_run": "2026-12-02T12:55:20.138840+00:00"
+}

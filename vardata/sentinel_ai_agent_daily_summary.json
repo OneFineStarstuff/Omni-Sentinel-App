@@ -1,0 +1,56 @@
+{
+  "report_id": "DAILY-AGENT-1796212520",
+  "generated_at": "2026-12-02T11:55:20.568586+00:00",
+  "overall_health": "CRITICAL",
+  "anomalies_count": 3,
+  "anomalies": [
+    {
+      "metric": "S_sys",
+      "value": 0.925,
+      "unit": "ratio",
+      "baseline": 0.21,
+      "status": "CRITICAL_BREACH"
+    },
+    {
+      "metric": "C_SRI",
+      "value": 0.88,
+      "unit": "ratio",
+      "baseline": 0.24,
+      "status": "CRITICAL_BREACH"
+    },
+    {
+      "metric": "Delta_drift",
+      "value": 0.078,
+      "unit": "\u0394 latent",
+      "baseline": 0.021,
+      "status": "CRITICAL_BREACH"
+    }
+  ],
+  "nominal_metrics": [
+    {
+      "metric": "G_SRI",
+      "value": 0.12,
+      "unit": "ratio",
+      "baseline": 0.18,
+      "status": "NOMINAL"
+    },
+    {
+      "metric": "p_doom_kernel",
+      "value": 0.00038,
+      "unit": "% prob",
+      "baseline": 0.0012,
+      "status": "NOMINAL"
+    },
+    {
+      "metric": "rtee_attestation_density",
+      "value": 100.0,
+      "unit": "% nodes",
+      "baseline": 99.98,
+      "status": "NOMINAL"
+    }
+  ],
+  "incidents_dispatched": [
+    "INC-DB-20261202115520-78C62A"
+  ],
+  "executive_summary": "Omni-Sentinel AI Telemetry Agent Daily Report:\nEvaluated 6 systemic risk & hardware metrics.\n- Nominal metrics: 3\n- Flagged anomalies: 3 (S_sys=0.925 (CRITICAL_BREACH), C_SRI=0.88 (CRITICAL_BREACH), Delta_drift=0.078 (CRITICAL_BREACH))"
+}

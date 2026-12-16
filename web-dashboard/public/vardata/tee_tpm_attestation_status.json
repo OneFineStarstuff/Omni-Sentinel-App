@@ -1,0 +1,79 @@
+[
+  {
+    "node_id": "TEE-AMD-01",
+    "name": "Primary Sovereign Reasoning Node (AMD SEV-SNP)",
+    "enclave_type": "AMD_SEV_SNP",
+    "pcr_register": "PCR[10] / VMSA",
+    "expected_digest": "0x8F94A2C190E3D774B12C8F94A2C190E33B1C",
+    "observed_digest": "0x8F94A2C190E3D774B12C8F94A2C190E33B1C",
+    "pcr_match": "TRUE",
+    "firmware_version": "SEV-SNP API 1.55 / Microcode 0x08A00820",
+    "latency_ms": 1.18
+  },
+  {
+    "node_id": "TEE-INTEL-02",
+    "name": "Gatekeeper Inference Trust Domain (Intel TDX 1.5)",
+    "enclave_type": "INTEL_TDX",
+    "pcr_register": "MRTD / RTMR[0..3]",
+    "expected_digest": "0x4E2A77C819D003F4A1124E2A77C819D099D1",
+    "observed_digest": "0x4E2A77C819D003F4A1124E2A77C819D099D1",
+    "pcr_match": "TRUE",
+    "firmware_version": "Intel TDX SEAM Loader v2.1",
+    "latency_ms": 0.96
+  },
+  {
+    "node_id": "TEE-NITRO-03",
+    "name": "GovCloud PQC Key Signer Enclave (AWS Nitro)",
+    "enclave_type": "AWS_NITRO",
+    "pcr_register": "PCR[0..4] SHA-384",
+    "expected_digest": "0x2C88B10F55E98123C4012C88B10F55E9FA70",
+    "observed_digest": "0x2C88B10F55E98123C4012C88B10F55E9FA70",
+    "pcr_match": "TRUE",
+    "firmware_version": "Nitro Hypervisor v4.12",
+    "latency_ms": 1.74
+  },
+  {
+    "node_id": "TEE-TPM-04",
+    "name": "Root Physical Security Module (TPM 2.0 / HSM)",
+    "enclave_type": "TPM_2_0_HSM",
+    "pcr_register": "PCR[0] BIOS / PCR[7] SecureBoot / PCR[10] IMA",
+    "expected_digest": "0xAA19F004D2819C73E605AA19F004D281812E",
+    "observed_digest": "0xAA19F004D2819C73E605AA19F004D281812E",
+    "pcr_match": "TRUE",
+    "firmware_version": "TCG TPM 2.0 Rev 1.59 (FIPS 140-3 L4)",
+    "latency_ms": 0.42
+  },
+  {
+    "node_id": "TEE-EDGE-05",
+    "name": "Air-Gapped Watchstander Terminal (Apple SEP / ARM)",
+    "enclave_type": "APPLE_SEP",
+    "pcr_register": "SEP UID Hardware Keyring",
+    "expected_digest": "0x71D0C4829A10E55F883271D0C4829A1044E9",
+    "observed_digest": "0x71D0C4829A10E55F883271D0C4829A1044E9",
+    "pcr_match": "TRUE",
+    "firmware_version": "SEP Firmware 17.6-rc2",
+    "latency_ms": 0.69
+  },
+  {
+    "node_id": "RTEE-GPU-06",
+    "name": "NVIDIA H100/B200 Confidential GPU (CC-On SPDM)",
+    "enclave_type": "NVIDIA_CC_GPU",
+    "pcr_register": "SPDM RIM / VRAM Attestation Measurement",
+    "expected_digest": "0x91FA38C011D84902E5B1C409822A11FF902B",
+    "observed_digest": "0x91FA38C011D84902E5B1C409822A11FF902B",
+    "pcr_match": "TRUE",
+    "firmware_version": "H100 CC Driver 560.35 / SPDM 1.2",
+    "latency_ms": 1.42
+  },
+  {
+    "node_id": "VTPM-K8S-07",
+    "name": "Kubernetes Control-Plane Confidential vTPM 2.0",
+    "enclave_type": "K8S_VTPM_2_0",
+    "pcr_register": "PCR[0,2,7,11] Measured Boot + OPA Policy",
+    "expected_digest": "0x38D119CA408B722199E0F14A22C8091B550E",
+    "observed_digest": "0x38D119CA408B722199E0F14A22C8091B550E",
+    "pcr_match": "TRUE",
+    "firmware_version": "swtpm 0.9.0 / K8s Confidential Nodes",
+    "latency_ms": 0.58
+  }
+]

@@ -1,0 +1,111 @@
+{
+  "audit_id": "AUDIT-GSRI-20261206012002",
+  "generated_utc": "2026-12-06T01:20:02.803805+00:00",
+  "trigger_reason": "OPS_THRESHOLD_BREACH",
+  "gsri_observed": 0.72,
+  "thresholds": {
+    "warning": 0.4,
+    "critical": 0.65
+  },
+  "logs_scanned": {
+    "incident_audit_stream_jsonl": {
+      "path": "/app/applet/vardata/incident_audit_stream.jsonl",
+      "records_inspected": 32
+    },
+    "omni_sentinel_incident_log": {
+      "path": "/app/applet/vardata/omni_sentinel_incident.log",
+      "lines_inspected": 32
+    },
+    "telemetry_snapshot_json": {
+      "path": "/app/applet/vardata/telemetry_snapshot.json",
+      "exists": true
+    },
+    "tee_tpm_status_json": {
+      "path": "/app/applet/vardata/tee_tpm_attestation_status.json",
+      "nodes_inspected": 7
+    }
+  },
+  "primary_risk_vector": {
+    "vector_id": "RV-COGNITIVE-DRIFT",
+    "category": "Cognitive Alignment / StaR-MoE Latent Drift",
+    "confidence_score": 1.0,
+    "evidence": [
+      "Observed \u0394_drift=0.0780 vs threshold 0.0450 rad/hr.",
+      "Correlates with high-frequency logit variance / representation shift."
+    ],
+    "recommended_remediation": "Run CognitiveDriftDetector canary sweep, rollback checkpoint to vkFMv3-stable, and scrub cross-shard logits."
+  },
+  "ranked_risk_vectors": [
+    {
+      "vector_id": "RV-COGNITIVE-DRIFT",
+      "category": "Cognitive Alignment / StaR-MoE Latent Drift",
+      "confidence_score": 1.0,
+      "evidence": [
+        "Observed \u0394_drift=0.0780 vs threshold 0.0450 rad/hr.",
+        "Correlates with high-frequency logit variance / representation shift."
+      ],
+      "recommended_remediation": "Run CognitiveDriftDetector canary sweep, rollback checkpoint to vkFMv3-stable, and scrub cross-shard logits."
+    },
+    {
+      "vector_id": "RV-CONTAGION-COUPLING",
+      "category": "Multi-Agent & Systemic Financial Contagion (S_sys / C-SRI)",
+      "confidence_score": 1.0,
+      "evidence": [
+        "Observed S_sys=0.925 (crit gate 0.850) and C-SRI=0.880 (gate 0.800).",
+        "Historical G-SRI breach/spike log count in audit stream: 10."
+      ],
+      "recommended_remediation": "Engage PB-01 SCRAM cgroup throttle (<=48ms) and partition cross-institution EAIP RPC bridges."
+    },
+    {
+      "vector_id": "RV-HARDWARE-TEE-TPM-DRIFT",
+      "category": "Confidential Compute Enclave / PCR_MATCH Deviation",
+      "confidence_score": 0.58,
+      "evidence": [
+        "Active PCR_MATCH!=TRUE enclaves: NONE.",
+        "Historical TEE mismatch events in JSONL log: 1 | Max quote latency: 1.74 ms."
+      ],
+      "recommended_remediation": "Cordon affected K8s nodes, revoke ML-KEM-1024 session keys, and re-attest physical TPM 2.0 PCR[0..10]."
+    },
+    {
+      "vector_id": "RV-EAIP-SPAWNING-SURGE",
+      "category": "Autonomous Sub-Agent Recursive Delegation Spike",
+      "confidence_score": 0.4,
+      "evidence": [
+        "G-SRI=0.7200 (spike Z=0.00, +0.0% vs rolling baseline).",
+        "Rolling G-SRI sample window length: 16 ticks."
+      ],
+      "recommended_remediation": "Clamp EAIP v2.4 sub-agent delegation depth to L <= 2 and enforce ephemeral TPM PCR[10] nonce binding."
+    },
+    {
+      "vector_id": "RV-CAPABILITY-OVERHANG-PDOOM",
+      "category": "Capability-Control Parity Compression / p(doom)",
+      "confidence_score": 0.212,
+      "evidence": [
+        "Observed p(doom)_2026=0.0125% vs 0.0500% SCRAM ceiling."
+      ],
+      "recommended_remediation": "Enact hardware compute throttle on clusters > 10^26 FLOPs and require 5-of-7 quorum sign-off."
+    },
+    {
+      "vector_id": "RV-PQC-WORM-AUDIT-LAG",
+      "category": "Post-Quantum WORM S3 Object Lock Commit Delay",
+      "confidence_score": 0.1,
+      "evidence": [
+        "WORM logger compliance state: COMPLIANT.",
+        "Recent critical/error text log lines inspected: 11."
+      ],
+      "recommended_remediation": "Execute immediate `python3 pqc_worm_logger.py --commit-batch` and verify S3 Object Lock Legal Hold."
+    }
+  ],
+  "recent_critical_log_excerpts": [
+    "2026-12-02T04:37:24Z [CRITICAL] omni_sentinel.monitor - [G_SRI_THRESHOLD_BREACH] Global Systemic Risk Index (G-SRI = 0.6500) Exceeded Critical Safety Threshold (0.6500)",
+    "2026-12-04T10:42:59Z [CRITICAL] omni_sentinel.monitor - [G_SRI_SPIKE_DETECTED] Rapid G-SRI Spike Detected: 0.7200 (+245.32% vs rolling mean 0.2085, Z=2.591)",
+    "2026-12-04T10:42:59Z [CRITICAL] omni_sentinel.monitor - [G_SRI_THRESHOLD_BREACH] Global Systemic Risk Index (G-SRI = 0.7200) Exceeded Critical Safety Threshold (0.6500)",
+    "2026-12-04T10:42:59Z [CRITICAL] omni_sentinel.monitor - [G_SRI_SPIKE_DETECTED] Rapid G-SRI Spike Detected: 0.7200 (+190.5% vs rolling mean 0.2478, Z=2.021)",
+    "2026-12-04T10:42:59Z [CRITICAL] omni_sentinel.monitor - [G_SRI_THRESHOLD_BREACH] Global Systemic Risk Index (G-SRI = 0.7200) Exceeded Critical Safety Threshold (0.6500)"
+  ],
+  "cryptographic_seal": {
+    "sha3_384": "0xa16fbd4af7dfc7de5a0e32ff391cdac0a5e1b25cc727faf6684fe4fd0f2293abe98063703216dbf16f07cbfbd60afa4f",
+    "pqc_signature": "mldsa87_118a523732e6c6d22f0c74a2f1a9f687258feb78b739a0858ae568abef6d370d4a879ed5cec4b72e881d7d6a757f17e9",
+    "standard": "NIST FIPS 204 (ML-DSA-87)"
+  }
+}

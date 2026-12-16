@@ -1,0 +1,131 @@
+{
+  "checked_at_utc": "2026-12-02T11:55:20.460629+00:00",
+  "gsri_observed": 0.65,
+  "gsri_projected_6h": 0.7454,
+  "alerts_triggered_count": 8,
+  "severity_report_id": "GSRI-SEV-1796212520",
+  "severity_report_md_path": "/app/applet/vardata/gsri_severity_report.md",
+  "endpoint_anomalies": [
+    {
+      "name": "region4-vtpm-attestation",
+      "url": "http://127.0.0.1:8080/api/v1/enclaves/r4",
+      "expected_latency_ms": 25,
+      "observed_latency_ms": 148,
+      "status": "DEGRADED"
+    }
+  ],
+  "alerts": [
+    {
+      "alert_id": "GSRI-ALT-2520452",
+      "timestamp": "2026-12-02T11:55:20.452285+00:00",
+      "source": "g_sri",
+      "severity": "CRITICAL",
+      "observed_value": 0.65,
+      "threshold_limit": 0.6,
+      "z_score_deviation": 6.62,
+      "message": "g_sri EXCEEDED critical safety threshold (0.65 vs 0.6 ratio [0-1], z=+6.62).",
+      "pqc_signature": "mldsa87_3acea560fe93b3b5af46e7b16a15b392e3413a966af42b8e",
+      "slack_status": "SLACK_DRYRUN_DISPATCHED (#omni-sentinel-critical-alerts)",
+      "email_status": "EMAIL_TLS_DRYRUN_DISPATCHED (secops-watchstander@omni-sentinel.org)",
+      "admin_webhook_status": "ADMIN_HTTPS_HMAC_DRYRUN (sha256=67b524351551004b...)"
+    },
+    {
+      "alert_id": "GSRI-ALT-2520453",
+      "timestamp": "2026-12-02T11:55:20.453676+00:00",
+      "source": "s_sys",
+      "severity": "CRITICAL",
+      "observed_value": 0.925,
+      "threshold_limit": 0.85,
+      "z_score_deviation": 8.56,
+      "message": "s_sys EXCEEDED critical safety threshold (0.925 vs 0.85 ratio [0-1], z=+8.56).",
+      "pqc_signature": "mldsa87_5a2a8654c75cdaf2dad67088e37c76fc0ad66d0e6c288be6",
+      "slack_status": "SLACK_DRYRUN_DISPATCHED (#omni-sentinel-critical-alerts)",
+      "email_status": "EMAIL_TLS_DRYRUN_DISPATCHED (secops-watchstander@omni-sentinel.org)",
+      "admin_webhook_status": "ADMIN_HTTPS_HMAC_DRYRUN (sha256=587397f23ca2322c...)"
+    },
+    {
+      "alert_id": "GSRI-ALT-2520454",
+      "timestamp": "2026-12-02T11:55:20.454917+00:00",
+      "source": "c_sri",
+      "severity": "CRITICAL",
+      "observed_value": 0.88,
+      "threshold_limit": 0.75,
+      "z_score_deviation": 8.0,
+      "message": "c_sri EXCEEDED critical safety threshold (0.88 vs 0.75 ratio [0-1], z=+8.00).",
+      "pqc_signature": "mldsa87_9dafc2573dce01b1259782fb1df981d8a4c9b3e8520f0ae6",
+      "slack_status": "SLACK_DRYRUN_DISPATCHED (#omni-sentinel-critical-alerts)",
+      "email_status": "EMAIL_TLS_DRYRUN_DISPATCHED (secops-watchstander@omni-sentinel.org)",
+      "admin_webhook_status": "ADMIN_HTTPS_HMAC_DRYRUN (sha256=120f8b2b60176148...)"
+    },
+    {
+      "alert_id": "GSRI-ALT-2520455",
+      "timestamp": "2026-12-02T11:55:20.455851+00:00",
+      "source": "delta_drift",
+      "severity": "CRITICAL",
+      "observed_value": 0.078,
+      "threshold_limit": 0.07,
+      "z_score_deviation": 6.22,
+      "message": "delta_drift EXCEEDED critical safety threshold (0.078 vs 0.07 rad/hr, z=+6.22).",
+      "pqc_signature": "mldsa87_aba1f129d29575240e4ea275de83c09eadc0a5884bff4b3d",
+      "slack_status": "SLACK_DRYRUN_DISPATCHED (#omni-sentinel-critical-alerts)",
+      "email_status": "EMAIL_TLS_DRYRUN_DISPATCHED (secops-watchstander@omni-sentinel.org)",
+      "admin_webhook_status": "ADMIN_HTTPS_HMAC_DRYRUN (sha256=4bcb1512ca892313...)"
+    },
+    {
+      "alert_id": "GSRI-ALT-2520456",
+      "timestamp": "2026-12-02T11:55:20.456841+00:00",
+      "source": "p_doom_kernel",
+      "severity": "WARNING",
+      "observed_value": 0.0125,
+      "threshold_limit": 0.01,
+      "z_score_deviation": 9.17,
+      "message": "p_doom_kernel APPROACHING threshold / deviating from historical norm (0.0125 vs mean 0.0015, z=+9.17).",
+      "pqc_signature": "mldsa87_6687efda88d2ace096606ff72db9142d0b278beee98dc272",
+      "slack_status": "SLACK_DRYRUN_DISPATCHED (#omni-sentinel-critical-alerts)",
+      "email_status": "EMAIL_TLS_DRYRUN_DISPATCHED (secops-watchstander@omni-sentinel.org)",
+      "admin_webhook_status": "ADMIN_HTTPS_HMAC_DRYRUN (sha256=27e4e04e8f92a0cb...)"
+    },
+    {
+      "alert_id": "GSRI-ALT-2520457",
+      "timestamp": "2026-12-02T11:55:20.457808+00:00",
+      "source": "rtee_density",
+      "severity": "CRITICAL",
+      "observed_value": 98.71,
+      "threshold_limit": 99.0,
+      "z_score_deviation": -15.62,
+      "message": "rtee_density EXCEEDED critical safety threshold (98.71 vs 99.0 %, z=-15.62).",
+      "pqc_signature": "mldsa87_31932ac2631944c307f8ae83e0ada6f42fa788b86ccddaca",
+      "slack_status": "SLACK_DRYRUN_DISPATCHED (#omni-sentinel-critical-alerts)",
+      "email_status": "EMAIL_TLS_DRYRUN_DISPATCHED (secops-watchstander@omni-sentinel.org)",
+      "admin_webhook_status": "ADMIN_HTTPS_HMAC_DRYRUN (sha256=ed5326e31cb6dab8...)"
+    },
+    {
+      "alert_id": "GSRI-ALT-2520458",
+      "timestamp": "2026-12-02T11:55:20.458689+00:00",
+      "source": "g_sri_predictive_6h",
+      "severity": "CRITICAL",
+      "observed_value": 0.7454,
+      "threshold_limit": 0.6,
+      "z_score_deviation": 8.08,
+      "message": "G-SRI 6-hour trajectory forecast (0.7454) projects breach above 0.600 safety ceiling.",
+      "pqc_signature": "mldsa87_26e19f083ab9574b3194a536cf46f48fda2d2ed0cdbf09be",
+      "slack_status": "SLACK_DRYRUN_DISPATCHED (#omni-sentinel-critical-alerts)",
+      "email_status": "EMAIL_TLS_DRYRUN_DISPATCHED (secops-watchstander@omni-sentinel.org)",
+      "admin_webhook_status": "ADMIN_HTTPS_HMAC_DRYRUN (sha256=4282c9984bfbb33f...)"
+    },
+    {
+      "alert_id": "GSRI-ALT-2520459",
+      "timestamp": "2026-12-02T11:55:20.459556+00:00",
+      "source": "endpoint:region4-vtpm-attestation",
+      "severity": "CRITICAL",
+      "observed_value": 148,
+      "threshold_limit": 25,
+      "z_score_deviation": 0.0,
+      "message": "Internal endpoint region4-vtpm-attestation (http://127.0.0.1:8080/api/v1/enclaves/r4) status=DEGRADED, latency=148ms (expected <= 25ms).",
+      "pqc_signature": "mldsa87_1857fab2b8859d81476426dedfc7a0d6a0628a7f75bb0417",
+      "slack_status": "SLACK_DRYRUN_DISPATCHED (#omni-sentinel-critical-alerts)",
+      "email_status": "EMAIL_TLS_DRYRUN_DISPATCHED (secops-watchstander@omni-sentinel.org)",
+      "admin_webhook_status": "ADMIN_HTTPS_HMAC_DRYRUN (sha256=8cc5926a44143309...)"
+    }
+  ]
+}

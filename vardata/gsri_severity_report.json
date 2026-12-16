@@ -1,0 +1,22 @@
+{
+  "report_id": "GSRI-SEV-1796212520",
+  "generated_at_utc": "2026-12-02T11:55:20.460442+00:00",
+  "severity": "CRITICAL",
+  "gsri_observed": 0.65,
+  "gsri_warning_threshold": 0.45,
+  "gsri_critical_threshold": 0.6,
+  "threshold_exceedance_delta": 0.05,
+  "gsri_projected_6h": 0.7454,
+  "alerts_triggered_count": 8,
+  "containment_steps": [
+    "Engage Tier-1 SCRAM cgroup freeze (<= 50 ms) under Protocol SGR-028 / CFE-1.0 CI-007.",
+    "Enforce 4-hour ELEVATED hysteresis lock across StaR-MoE clusters and restrict high-risk tool egress.",
+    "Initiate DORA Art. 19 4-hour supervisory initial incident notice and seal S3 Object Lock WORM batch."
+  ],
+  "secure_channels": [
+    "HTTPS Slack Webhook (#omni-sentinel-critical-alerts)",
+    "SMTP STARTTLS S/MIME Admin Relay (secops-watchstander@omni-sentinel.org)",
+    "HTTPS HMAC-SHA256 Signed Admin Webhook"
+  ],
+  "pqc_signature": "mldsa87_b047c7458a61bc27e49beefedcb59d79621d176335f8561d"
+}

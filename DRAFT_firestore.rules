@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidSupervisoryAuditRecord(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.recordType is string && data.recordType in ['SNAPSHOT_EXPORT', 'SECURITY_SANDBOX_BREACH', 'SGR_028_FILING'] &&
+             data.roleView is string && data.roleView.size() >= 1 && data.roleView.size() <= 64 &&
+             data.pqcSignatureHash is string && data.pqcSignatureHash.size() >= 8 && data.pqcSignatureHash.size() <= 256 &&
+             (data.sSysScore is int || data.sSysScore is float) && data.sSysScore >= 0 && data.sSysScore <= 100 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/audit_records/{recordId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(recordId);
+      allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidId(recordId) &&
+                       incoming().keys().hasAll(['userId', 'title', 'recordType', 'roleView', 'pqcSignatureHash', 'sSysScore', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'recordType', 'roleView', 'pqcSignatureHash', 'sSysScore', 'createdAt', 'updatedAt']) &&
+                       isValidSupervisoryAuditRecord(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidId(recordId) &&
+                       isValidSupervisoryAuditRecord(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().pqcSignatureHash == existing().pqcSignatureHash &&
+                       incoming().recordType == existing().recordType &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'roleView', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(recordId);
+    }
+  }
+}

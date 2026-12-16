@@ -1,0 +1,150 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: omni-sentinel-gsri-monitor-config
+  namespace: omni-sentinel-governance
+  labels:
+    app: omni-sentinel-gsri-monitor
+    compliance.gien.int/classification: simulated-supervisory-control-plane
+data:
+  OMNI_GSRI_WARN: "0.40"
+  OMNI_GSRI_CRIT: "0.65"
+  OMNI_SSYS_WARN: "0.35"
+  OMNI_SSYS_CRIT: "0.85"
+  OMNI_DELTA_DRIFT_WARN: "0.050"
+  OMNI_PDOOM_KERNEL_CRIT: "0.00010"
+  OMNI_GSRI_SPIKE_DELTA: "0.10"
+  OMNI_GSRI_SPIKE_PCT: "0.35"
+  OMNI_GSRI_SPIKE_ZSCORE: "2.50"
+  OMNI_GSRI_WINDOW: "30"
+  OMNI_POLL_INTERVAL_SEC: "30"
+  OMNI_WORM_MAX_DELAY_MIN: "30"
+  OMNI_SENTINEL_TELEMETRY_URL: "http://omni-sentinel-telemetry.omni-sentinel-governance.svc.cluster.local:8080/api/v1/telemetry/systemic-risk"
+  OMNI_SENTINEL_ATTESTATION_URL: "http://omni-sentinel-telemetry.omni-sentinel-governance.svc.cluster.local:8080/api/v1/attestation/tee-tpm"
+  OMNI_OPS_CONTAINMENT_RUNBOOK: |
+    1. G-SRI >= 0.65 or Spike Z >= 2.50: Engage PB-01 cgroup compute freeze (<=48ms), run omni_sentinel_telemetry_log_auditor.py, quarantine EAIP delegation depth L <= 2.
+    2. S_sys >= 0.85: Activate 4h ELEVATED hysteresis lock, isolate cross-cluster HNSW bridges, initiate DORA Art. 19 / EU AI Act Art. 73 4h classification clock.
+    3. Delta_drift >= 0.050 or p(doom)_kernel >= 0.00010: Trigger CognitiveDriftDetector canary sweep and prepare rollback to vkFMv3-stable.
+    4. PCR_MATCH != TRUE: Cordon node, revoke ML-KEM-1024 session keys, verify TPM PCR[0,7,10] & SPDM quotes.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: omni-sentinel-gsri-monitor
+  namespace: omni-sentinel-governance
+  labels:
+    app: omni-sentinel-gsri-monitor
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: omni-sentinel-gsri-monitor
+  template:
+    metadata:
+      labels:
+        app: omni-sentinel-gsri-monitor
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9108"
+    spec:
+      serviceAccountName: omni-sentinel-monitor-sa
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: gsri-ops-monitor
+          image: ghcr.io/omni-sentinel/supervisory-monitor:v2.4.12
+          command: ["python3", "/app/omni_sentinel_gsri_tee_monitor.py", "--interval", "30"]
+          envFrom:
+            - configMapRef:
+                name: omni-sentinel-gsri-monitor-config
+          env:
+            - name: OMNI_ALERT_WEBHOOK_URL
+              valueFrom:
+                secretKeyRef:
+                  name: omni-sentinel-ops-secrets
+                  key: alert_webhook_url
+            - name: OMNI_WEBHOOK_HMAC_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: omni-sentinel-ops-secrets
+                  key: webhook_hmac_secret
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "192Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop: ["ALL"]
+          livenessProbe:
+            exec:
+              command: ["python3", "/app/ci/omni_sentinel_ops_threshold_monitor.py", "--once", "--probe"]
+            initialDelaySeconds: 15
+            periodSeconds: 60
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: omni-sentinel-daily-0900utc-dossier
+  namespace: omni-sentinel-governance
+spec:
+  schedule: "0 9 * * *"
+  timeZone: "Etc/UTC"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: daily-executive-aggregator
+              image: ghcr.io/omni-sentinel/supervisory-monitor:v2.4.12
+              command: ["python3", "/app/omni_daily_executive_report.py", "--max-delay", "30"]
+              envFrom:
+                - configMapRef:
+                    name: omni-sentinel-gsri-monitor-config
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: omni-sentinel-gsri-threshold-alerts
+  namespace: omni-sentinel-governance
+spec:
+  groups:
+    - name: omni_sentinel.systemic_risk.rules
+      interval: 30s
+      rules:
+        - alert: OmniSentinelGSRIWarningThresholdBreached
+          expr: omni_sentinel_gsri_index >= 0.40
+          for: 1m
+          labels:
+            severity: warning
+            team: ai-governance-ops
+          annotations:
+            summary: "G-SRI exceeded warning threshold (0.40)"
+            containment_steps: "Run omni_sentinel_telemetry_log_auditor.py --once; inspect StaR-MoE drift and EAIP spawn velocity."
+        - alert: OmniSentinelGSRICriticalContainmentRequired
+          expr: omni_sentinel_gsri_index >= 0.65 or omni_sentinel_ssys_index >= 0.85 or omni_sentinel_p_doom_kernel >= 0.00010
+          for: 0m
+          labels:
+            severity: critical
+            pagerduty: sev1-scram
+            team: ai-governance-ops
+          annotations:
+            summary: "CRITICAL systemic risk breach (G-SRI >= 0.65, S_sys >= 0.85, or p(doom)_kernel >= 0.00010)"
+            containment_steps: "IMMEDIATE PB-01 SCRAM: Engage <=48ms cgroup freeze, clamp EAIP depth L<=2, trigger 5-of-7 quorum, start DORA Art. 19 4h timer."
+        - alert: OmniSentinelTEEPCRMismatchDetected
+          expr: omni_sentinel_tee_pcr_match == 0
+          for: 0m
+          labels:
+            severity: critical
+            team: hardware-secops
+          annotations:
+            summary: "Hardware TEE/TPM PCR_MATCH=FALSE attestation breach"
+            containment_steps: "Cordon node, revoke ML-KEM-1024 session keys, inspect PCR[0,7,10] / SPDM digests."

@@ -1,0 +1,113 @@
+{
+  "report_id": "DEV-RPT-1794391640",
+  "generated_utc": "2026-11-11T10:07:20.911198+00:00",
+  "telemetry_digest_sha256": "84d6a0c33f1457abb59d801830e05693bed7fe3d97ccff20d9b0939c280b3b29",
+  "overall_posture": "ELEVATED",
+  "deviations_count": 3,
+  "deviations": [
+    {
+      "metric_key": "c_sri",
+      "metric_name": "Contagion Systemic Risk Index (C-SRI)",
+      "current_value": 0.415,
+      "baseline": 0.24,
+      "delta_from_baseline": 0.175,
+      "unit": "ratio [0-1]",
+      "status": "WARNING_ELEVATED",
+      "statutory_ref": "FSOC Inter-Firm Algorithmic Contagion Rule"
+    },
+    {
+      "metric_key": "delta_drift",
+      "metric_name": "Cognitive / Semantic Representation Drift (\u0394_drift)",
+      "current_value": 0.054,
+      "baseline": 0.021,
+      "delta_from_baseline": 0.033,
+      "unit": "\u0394 latent",
+      "status": "WARNING_ELEVATED",
+      "statutory_ref": "NIST AI 600-1 / CFE-1.0 Alignment Norm"
+    },
+    {
+      "metric_key": "rtee_attestation_density",
+      "metric_name": "Hardware RTEE Enclave Attestation Density",
+      "current_value": 98.71,
+      "baseline": 99.98,
+      "delta_from_baseline": -1.27,
+      "unit": "% verified nodes",
+      "status": "CRITICAL_BREACH",
+      "statutory_ref": "NIST SP 800-193 / AMD SEV-SNP Enclave Mandate"
+    }
+  ],
+  "endpoint_anomalies": [
+    {
+      "endpoint": "endpoint_ap_south_enclave",
+      "status": "DEGRADED",
+      "impact": "RTEE attestation packet loss or latency degradation"
+    }
+  ],
+  "nominal_metrics": [
+    {
+      "metric_key": "s_sys",
+      "metric_name": "Systemic Risk Index (S_sys)",
+      "current_value": 0.285,
+      "baseline": 0.21,
+      "delta_from_baseline": 0.075,
+      "unit": "ratio [0-1]",
+      "status": "NOMINAL",
+      "statutory_ref": "EU AI Act Art. 9 / NIST AI RMF Measure 2.3"
+    },
+    {
+      "metric_key": "g_sri",
+      "metric_name": "Global Systemic Risk Index (G-SRI)",
+      "current_value": 0.22,
+      "baseline": 0.18,
+      "delta_from_baseline": 0.04,
+      "unit": "ratio [0-1]",
+      "status": "NOMINAL",
+      "statutory_ref": "Basel IV / DORA Art. 12"
+    },
+    {
+      "metric_key": "ccr_i",
+      "metric_name": "Cross-Cluster Replication Resilience (CCR-I)",
+      "current_value": 0.84,
+      "baseline": 0.88,
+      "delta_from_baseline": -0.04,
+      "unit": "ratio [0-1]",
+      "status": "NOMINAL",
+      "statutory_ref": "ISO/IEC 42001 Section 8.4"
+    },
+    {
+      "metric_key": "p_doom_kernel",
+      "metric_name": "Existential Containment Rupture Probability (p(doom)_kernel)",
+      "current_value": 0.0015,
+      "baseline": 0.0012,
+      "delta_from_baseline": 0.0003,
+      "unit": "% probability",
+      "status": "NOMINAL",
+      "statutory_ref": "Protocol SGR-028 / GIEN Phase VI-\u03b4"
+    },
+    {
+      "metric_key": "rag_retrieval_precision",
+      "metric_name": "RAG Context Retrieval Precision (Top-K)",
+      "current_value": 97.4,
+      "baseline": 98.5,
+      "delta_from_baseline": -1.1,
+      "unit": "% precision",
+      "status": "NOMINAL",
+      "statutory_ref": "High-Assurance RAG Governance Standard"
+    },
+    {
+      "metric_key": "rag_hallucination_rate",
+      "metric_name": "RAG Hallucination & Factuality Variance",
+      "current_value": 1.15,
+      "baseline": 0.85,
+      "delta_from_baseline": 0.3,
+      "unit": "% queries",
+      "status": "NOMINAL",
+      "statutory_ref": "EU AI Act Art. 10 Data Governance"
+    }
+  ],
+  "recommended_remediations": [
+    "Initiate immediate memory rescrub and vTPM re-attestation on Region 4 AP-South enclaves (GIEN-ZTAI-02).",
+    "Engage dynamic prompt grounding filters to arrest \u0394_drift (+0.054) below 0.050 ceiling.",
+    "Throttle inter-cluster algorithmic replication to decouple C-SRI contagion risk (0.415 -> <0.400)."
+  ]
+}

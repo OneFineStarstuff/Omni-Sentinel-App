@@ -1,0 +1,65 @@
+{
+  "incident_id": "INC-OS-20261204-104438",
+  "generated_utc": "2026-12-04T10:44:38.662980+00:00",
+  "incident_active": false,
+  "overall_severity": "NOMINAL_NO_INCIDENT",
+  "telemetry_snapshot": {
+    "s_sys": 0.925,
+    "g_sri": 0.12,
+    "c_sri": 0.88,
+    "p_doom_2026": 0.0125,
+    "p_doom_kernel": 0.00038,
+    "delta_drift": 0.078,
+    "delta_oscal": 0.007,
+    "source": "mockData.ts_fallback",
+    "polled_utc": "2026-12-04T10:44:38.660355+00:00",
+    "override_applied": true
+  },
+  "gsri_spike_analysis": {
+    "spike_detected": false,
+    "current_gsri": 0.12,
+    "previous_gsri": 0.12,
+    "rolling_mean": 0.2708,
+    "rolling_std": 0.250428,
+    "abs_delta_prev": 0.0,
+    "abs_delta_mean": -0.1508,
+    "pct_jump": -55.69,
+    "z_score": -0.602,
+    "window_size": 15
+  },
+  "thresholds": {
+    "g_sri_warn": 0.4,
+    "g_sri_crit": 0.65,
+    "g_sri_spike_abs_delta": 0.1,
+    "g_sri_spike_pct": 0.35,
+    "s_sys_warn": 0.35,
+    "s_sys_crit": 0.85
+  },
+  "tee_tpm_summary": {
+    "total_nodes": 7,
+    "pcr_match_true_count": 7,
+    "pcr_match_failed_count": 0,
+    "failed_node_ids": []
+  },
+  "alerts_dispatched": [],
+  "recommended_containment_steps": [
+    "All monitored telemetry bounds, G-SRI spike detectors, and hardware TEE/TPM PCR_MATCH=TRUE checks are NOMINAL.",
+    "Continue scheduled 15-minute `pqc_worm_logger.py` commits and daily 09:00 UTC Protocol SGR-028 reporting."
+  ],
+  "log_files": {
+    "incident_database_sqlite": "/app/applet/vardata/omni_sentinel_incidents.db",
+    "webhook_spool": "/app/applet/vardata/webhook_spool.jsonl",
+    "operational_log": "/app/applet/vardata/omni_sentinel_incident.log",
+    "audit_jsonl_stream": "/app/applet/vardata/incident_audit_stream.jsonl"
+  },
+  "regulatory_reporting_obligations": [
+    "EU AI Act Art. 73: Serious Incident Initial Report within 2\u201315 days depending on fatality/critical infra risk.",
+    "EU DORA Art. 19: Major ICT-related Incident Initial Notification within 4 hours of classification.",
+    "Protocol SGR-028: Attach SHA3-384 / ML-DSA-87 digest to daily 09:00 UTC Supervisory College dossier."
+  ],
+  "cryptographic_seal": {
+    "sha3_384": "0xba13447864988c02a12c6c9d3c9fbf18bac3d267bd6edca0eae6a914a62759fa2c44f2ffa4e76e50af84f8f4c6e30669",
+    "pqc_signature": "mldsa87_c2e36832c26be78b797664a4c082f56f744890a67d6452f920a46287282f98ffe540cf5dfdf516ef4a389c1b1d172e66",
+    "standard": "NIST FIPS 204 (ML-DSA-87)"
+  }
+}
