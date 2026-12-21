@@ -25,8 +25,13 @@ import {
 } from './GSRIThresholdConfigModal';
 import {
   THRESHOLD_CONFIG_UPDATED_EVENT,
-  evaluateSystemicAndTeeHealth,
+  IncidentResponseProtocol,
+  evaluateGsriIncidentProtocols,
 } from '../../services/gsriTeeMonitoringService';
+import {
+  fetchVardataOverview,
+  triggerTeeRestoreNominal,
+} from '../../services/vardataApiService';
 
 interface EnclaveSnapshot {
   node_id: string;
@@ -75,6 +80,10 @@ export const GSRITeeAutomatedAlertMonitor: React.FC = () => {
   const [isPolling] = useState<boolean>(true);
   const [alertLog, setAlertLog] = useState<AutomatedAlertDispatch[]>([]);
   const [armedCircuitBreakers, setArmedCircuitBreakers] = useState<string[]>([]);
+  const [activeProtocols, setActiveProtocols] = useState<IncidentResponseProtocol[]>([]);
+  const [proximityPct, setProximityPct] = useState<number>(() =>
+    Number(Math.min(150, (baselineTelemetry.g_sri / 0.65) * 100).toFixed(1))
+  );
   const [pushEnabled, setPushEnabled] = useState<boolean>(
     typeof Notification !== 'undefined' && Notification.permission === 'granted'
   );
@@ -131,28 +140,24 @@ export const GSRITeeAutomatedAlertMonitor: React.FC = () => {
     let observedEnclaves = enclaves;
 
     try {
-      const [telRes, teeRes] = await Promise.allSettled([
-        fetch('/vardata/telemetry_snapshot.json', { cache: 'no-store' }),
-        fetch('/vardata/tee_tpm_attestation_status.json', { cache: 'no-store' }),
-      ]);
-
-      if (telRes.status === 'fulfilled' && telRes.value.ok) {
-        const tel = await telRes.value.json();
+      const overview = await fetchVardataOverview();
+      if (overview.tee?.nodes && overview.tee.nodes.length > 0) {
+        observedEnclaves = overview.tee.nodes.map((n) => ({
+          node_id: String(n.node_id ?? 'NODE'),
+          enclave_type: String(n.enclave_type ?? 'TEE'),
+          pcr_match: String(n.pcr_match).toUpperCase() === 'FALSE' ? 'FALSE' : 'TRUE',
+          latency_ms: Number(n.latency_ms ?? 1.0),
+        }));
+        setEnclaves(observedEnclaves);
+      }
+      const telRes = await fetch('/vardata/telemetry_snapshot.json', { cache: 'no-store' }).catch(
+        () => null
+      );
+      if (telRes && telRes.ok) {
+        const tel = await telRes.json();
         if (typeof tel?.g_sri === 'number') {
           observedGsri = tel.g_sri;
           setGsriValue(tel.g_sri);
-        }
-      }
-      if (teeRes.status === 'fulfilled' && teeRes.value.ok) {
-        const tee = await teeRes.value.json();
-        if (Array.isArray(tee?.nodes) && tee.nodes.length > 0) {
-          observedEnclaves = tee.nodes.map((n: Record<string, unknown>) => ({
-            node_id: String(n.node_id ?? 'NODE'),
-            enclave_type: String(n.enclave_type ?? 'TEE'),
-            pcr_match: String(n.pcr_match).toUpperCase() === 'FALSE' ? 'FALSE' : 'TRUE',
-            latency_ms: Number(n.latency_ms ?? 1.0),
-          }));
-          setEnclaves(observedEnclaves);
         }
       }
     } catch {
@@ -161,18 +166,23 @@ export const GSRITeeAutomatedAlertMonitor: React.FC = () => {
 
     setLastCheckUtc(new Date().toISOString());
 
-    const evaluation = evaluateSystemicAndTeeHealth({
+    const evaluation = evaluateGsriIncidentProtocols({
       gsri: observedGsri,
       enclaves: observedEnclaves,
       config: thresholdConfig,
     });
     setArmedCircuitBreakers(evaluation.circuitBreakersArmed);
+    setActiveProtocols(evaluation.triggeredProtocols);
+    setProximityPct(evaluation.proximityPctToCritical);
 
     if (evaluation.violations.length > 0) {
       const top = evaluation.violations[0];
       const triggerKind: AutomatedAlertDispatch['triggerType'] =
         top.kind === 'PCR_MATCH_ANOMALY' ? 'TEE_TPM_PCR_FAILURE' : 'G_SRI_THRESHOLD';
       dispatchNotification(top.severity, triggerKind, top.title, top.message);
+    } else if (evaluation.triggeredProtocols.some((p) => p.priority === 'P2_PREEMPTIVE')) {
+      const proto = evaluation.triggeredProtocols[0];
+      dispatchNotification('WARNING', 'G_SRI_THRESHOLD', `Preemptive Protocol: ${proto.protocolId}`, proto.trigger);
     }
   };
 
@@ -254,10 +264,15 @@ export const GSRITeeAutomatedAlertMonitor: React.FC = () => {
     );
   };
 
-  const restoreNominal = () => {
+  const restoreNominal = async () => {
     setGsriValue(0.32);
     setEnclaves(DEFAULT_ENCLAVES);
     lastNotifiedSignatureRef.current = '';
+    try {
+      await triggerTeeRestoreNominal();
+    } catch {
+      // Keep local reset even when backend unavailable
+    }
     showToast('Restored nominal G-SRI (0.320) and 7/7 PCR_MATCH=TRUE enclaves.', {
       title: 'Monitor Restored',
       variant: 'SUCCESS',
@@ -335,7 +350,7 @@ export const GSRITeeAutomatedAlertMonitor: React.FC = () => {
           </button>
           <button
             type="button"
-            onClick={restoreNominal}
+            onClick={() => void restoreNominal()}
             className="px-2.5 py-1.5 rounded-lg border border-emerald-700 bg-emerald-950/50 hover:bg-emerald-900/60 text-emerald-300 font-bold flex items-center gap-1"
           >
             <RotateCcw className="w-3.5 h-3.5" /> Reset
@@ -372,6 +387,29 @@ export const GSRITeeAutomatedAlertMonitor: React.FC = () => {
             >
               {breaker}
             </span>
+          ))}
+        </div>
+      )}
+
+      {activeProtocols.length > 0 && (
+        <div
+          data-testid="active-incident-response-protocols"
+          className="bg-amber-950/30 border border-amber-700/70 rounded-lg px-3.5 py-2.5 space-y-1.5 text-[11px]"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 text-amber-300 font-bold uppercase">
+            <span>Incident Response Protocols Active ({activeProtocols.length})</span>
+            <span>G-SRI Critical Proximity: {proximityPct.toFixed(1)}%</span>
+          </div>
+          {activeProtocols.map((proto) => (
+            <div key={proto.protocolId} className="text-slate-200 flex flex-col gap-0.5">
+              <span>
+                <strong className={proto.priority === 'P1_IMMEDIATE' ? 'text-rose-400' : 'text-amber-300'}>
+                  [{proto.priority}] {proto.protocolId}
+                </strong>{' '}
+                — {proto.trigger}
+              </span>
+              <span className="text-[10px] text-slate-400">{proto.actions.join(' • ')}</span>
+            </div>
           ))}
         </div>
       )}

@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
-import { Lock, FileText, Database, Settings, ShieldCheck, Activity, Download, FileJson, X } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Lock, FileText, Database, Settings, ShieldCheck, Activity, Download, FileJson, X, Search, RotateCcw } from 'lucide-react';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { jsPDF } from 'jspdf';
 import { PQCAuditJournal } from '../components/compliance/PQCAuditJournal';
 import { PQCLedgerVisualizer } from '../components/telemetry/PQCLedgerVisualizer';
 import { AuditActionWorkflow } from '../components/compliance/AuditActionWorkflow';
+import { PQCKeyRotationSchedulerDashboard } from '../components/compliance/PQCKeyRotationSchedulerDashboard';
 
 // Mock data for roadmap
 const roadmapEvents = [
@@ -46,16 +47,63 @@ export const PQCComplianceAudit = () => {
   const [alertEnabled, setAlertEnabled] = useState(true);
   
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const [signatureFilter, setSignatureFilter] = useState('ALL');
+  const [s3LockFilter, setS3LockFilter] = useState('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [maxLatencyFilter, setMaxLatencyFilter] = useState<string>('');
+  const [sortOrder, setSortOrder] = useState<'NEWEST' | 'OLDEST' | 'LATENCY_DESC'>('NEWEST');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [selectedBatch, setSelectedBatch] = useState<any>(null);
 
-  const filteredCommits = wormCommits.filter(c => {
-     if (statusFilter !== 'ALL' && c.status !== statusFilter) return false;
-     if (startDate && new Date(c.timestamp) < new Date(startDate)) return false;
-     if (endDate && new Date(c.timestamp) > new Date(endDate + 'T23:59:59Z')) return false;
-     return true;
-  });
+  const hasActiveFilters = Boolean(
+    statusFilter !== 'ALL' ||
+      signatureFilter !== 'ALL' ||
+      s3LockFilter !== 'ALL' ||
+      searchQuery.trim() ||
+      maxLatencyFilter ||
+      startDate ||
+      endDate
+  );
+
+  const resetAllFilters = () => {
+    setStatusFilter('ALL');
+    setSignatureFilter('ALL');
+    setS3LockFilter('ALL');
+    setSearchQuery('');
+    setMaxLatencyFilter('');
+    setStartDate('');
+    setEndDate('');
+    setSortOrder('NEWEST');
+  };
+
+  const filteredCommits = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const maxLat = maxLatencyFilter ? Number(maxLatencyFilter) : null;
+    const rows = wormCommits.filter((c) => {
+      if (statusFilter !== 'ALL' && c.status !== statusFilter) return false;
+      if (signatureFilter !== 'ALL' && c.signature !== signatureFilter) return false;
+      if (s3LockFilter !== 'ALL' && !c.s3Status.includes(s3LockFilter)) return false;
+      if (maxLat !== null && !Number.isNaN(maxLat) && c.latency > maxLat) return false;
+      if (startDate && new Date(c.timestamp) < new Date(startDate)) return false;
+      if (endDate && new Date(c.timestamp) > new Date(endDate + 'T23:59:59Z')) return false;
+      if (
+        q &&
+        !c.batchId.toLowerCase().includes(q) &&
+        !c.signature.toLowerCase().includes(q) &&
+        !c.s3Status.toLowerCase().includes(q) &&
+        !c.hashSignature.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+    return [...rows].sort((a, b) => {
+      if (sortOrder === 'LATENCY_DESC') return b.latency - a.latency;
+      const diff = new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime();
+      return sortOrder === 'NEWEST' ? diff : -diff;
+    });
+  }, [statusFilter, signatureFilter, s3LockFilter, searchQuery, maxLatencyFilter, startDate, endDate, sortOrder]);
 
   const generatePDF = () => {
     const doc = new jsPDF();
@@ -187,29 +235,85 @@ export const PQCComplianceAudit = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* WORM Commits */}
         <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex flex-col">
-          <div className="p-6 border-b border-slate-800">
-            <h2 className="text-cyan-400 uppercase tracking-widest text-xs flex items-center gap-2 mb-4">
-              <Database className="w-4 h-4" /> Recent WORM Batch Commits
-            </h2>
-            {/* Filters */}
-            <div className="flex flex-col xl:flex-row gap-4">
-                <div className="flex flex-col flex-1">
-                  <label className="text-[10px] uppercase font-mono text-slate-500 mb-1">Status Filter</label>
-                  <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-slate-200 font-mono text-xs focus:outline-none focus:border-cyan-500">
-                     <option value="ALL">All Statuses</option>
-                     <option value="VERIFIED">Success (Verified)</option>
-                     <option value="PENDING">Pending</option>
-                     <option value="FAILED">Failed</option>
-                  </select>
-                </div>
-                <div className="flex flex-col flex-1">
-                  <label className="text-[10px] uppercase font-mono text-slate-500 mb-1">Start Date</label>
-                  <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} className="bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-slate-200 font-mono text-xs focus:outline-none focus:border-cyan-500 [color-scheme:dark]" />
-                </div>
-                <div className="flex flex-col flex-1">
-                  <label className="text-[10px] uppercase font-mono text-slate-500 mb-1">End Date</label>
-                  <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className="bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-slate-200 font-mono text-xs focus:outline-none focus:border-cyan-500 [color-scheme:dark]" />
-                </div>
+          <div className="p-6 border-b border-slate-800 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-cyan-400 uppercase tracking-widest text-xs flex items-center gap-2">
+                <Database className="w-4 h-4" /> Recent WORM Batch Commits
+              </h2>
+              <div className="flex items-center gap-2 font-mono text-[10px]">
+                <span className="text-slate-400">
+                  Showing <strong className="text-cyan-300">{filteredCommits.length}</strong> / {wormCommits.length}
+                </span>
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    data-testid="pqc-audit-reset-filters-btn"
+                    onClick={resetAllFilters}
+                    className="px-2 py-0.5 rounded border border-slate-700 bg-slate-950 hover:bg-slate-800 text-amber-300 flex items-center gap-1"
+                  >
+                    <RotateCcw className="w-2.5 h-2.5" /> Reset
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Free-text Search */}
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5" />
+              <input
+                type="text"
+                data-testid="pqc-audit-search-input"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search Batch ID, SHA-384 / PQC hash, algorithm, or S3 lock state..."
+                className="w-full bg-slate-950 border border-slate-700 rounded-lg pl-9 pr-3 py-1.5 text-slate-200 font-mono text-xs placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+              />
+            </div>
+
+            {/* Advanced Multi-Facet Filters */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5">
+              <div className="flex flex-col">
+                <label className="text-[10px] uppercase font-mono text-slate-500 mb-1">Status</label>
+                <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-slate-200 font-mono text-xs focus:outline-none focus:border-cyan-500">
+                  <option value="ALL">All Statuses</option>
+                  <option value="VERIFIED">Success (Verified)</option>
+                  <option value="PENDING">Pending</option>
+                  <option value="FAILED">Failed</option>
+                </select>
+              </div>
+              <div className="flex flex-col">
+                <label className="text-[10px] uppercase font-mono text-slate-500 mb-1">Algorithm</label>
+                <select value={signatureFilter} onChange={(e) => setSignatureFilter(e.target.value)} className="bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-slate-200 font-mono text-xs focus:outline-none focus:border-cyan-500">
+                  <option value="ALL">All Algorithms</option>
+                  <option value="ML-DSA-65">ML-DSA-65</option>
+                  <option value="SPHINCS+">SPHINCS+</option>
+                </select>
+              </div>
+              <div className="flex flex-col">
+                <label className="text-[10px] uppercase font-mono text-slate-500 mb-1">S3 Lock</label>
+                <select value={s3LockFilter} onChange={(e) => setS3LockFilter(e.target.value)} className="bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-slate-200 font-mono text-xs focus:outline-none focus:border-cyan-500">
+                  <option value="ALL">All States</option>
+                  <option value="LOCKED">Locked (Compliance)</option>
+                  <option value="PENDING">Pending Sync</option>
+                  <option value="FAILED">Failed</option>
+                </select>
+              </div>
+              <div className="flex flex-col">
+                <label className="text-[10px] uppercase font-mono text-slate-500 mb-1">Max Lat (ms)</label>
+                <input type="number" min={0} placeholder="e.g. 120" value={maxLatencyFilter} onChange={(e) => setMaxLatencyFilter(e.target.value)} className="bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-slate-200 font-mono text-xs focus:outline-none focus:border-cyan-500" />
+              </div>
+              <div className="flex flex-col">
+                <label className="text-[10px] uppercase font-mono text-slate-500 mb-1">Start Date</label>
+                <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-slate-200 font-mono text-xs focus:outline-none focus:border-cyan-500 [color-scheme:dark]" />
+              </div>
+              <div className="flex flex-col">
+                <label className="text-[10px] uppercase font-mono text-slate-500 mb-1">Sort By</label>
+                <select value={sortOrder} onChange={(e) => setSortOrder(e.target.value as 'NEWEST' | 'OLDEST' | 'LATENCY_DESC')} className="bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-slate-200 font-mono text-xs focus:outline-none focus:border-cyan-500">
+                  <option value="NEWEST">Newest First</option>
+                  <option value="OLDEST">Oldest First</option>
+                  <option value="LATENCY_DESC">Highest Latency</option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -339,6 +443,11 @@ export const PQCComplianceAudit = () => {
 
       {/* Interactive PQC Audit Journal & FIPS 203/204/205 Batch Signature Verifier */}
       <PQCAuditJournal />
+
+      {/* Post-Quantum Cryptographic Key Rotation Scheduler & Verification Dashboard */}
+      <div className="mt-8">
+        <PQCKeyRotationSchedulerDashboard />
+      </div>
 
       {/* Detail Modal */}
       {selectedBatch && (

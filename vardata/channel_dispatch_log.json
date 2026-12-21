@@ -1,5 +1,27 @@
 [
   {
+    "dispatch_id": "DSP-SLACK-707912",
+    "timestamp": "2026-12-18T08:48:27.912511+00:00",
+    "channel_type": "SLACK",
+    "destination": "#omni-sentinel-critical-alerts",
+    "alert_id": "ALT-TEE_TP-20261218084827-486",
+    "alert_type": "TEE_TPM_PCR_MATCH_VIOLATION",
+    "delivery_status": "DELIVERED_SIMULATED_SPOOL",
+    "payload_preview": "<!subteam^S01SECOPS|@secops-watchstanders> *[CRITICAL] TEE/TPM Attestation Failure: 1/7 Component(s) Failed PCR_MATCH=TRUE (TEE-INTEL-02)*"
+  },
+  {
+    "dispatch_id": "DSP-EMAIL-707912",
+    "timestamp": "2026-12-18T08:48:27.912511+00:00",
+    "channel_type": "EMAIL_SMTP",
+    "destination": "secops-watchstander@omni-sentinel.org, ciso-escalation@omni-sentinel.org, supervisory-college-watch@gien.int",
+    "smtp_relay": "smtp.govcloud.omni-sentinel.internal:587",
+    "alert_id": "ALT-TEE_TP-20261218084827-486",
+    "alert_type": "TEE_TPM_PCR_MATCH_VIOLATION",
+    "delivery_status": "DELIVERED_MIME_SIGNED",
+    "subject": "[CRITICAL] Omni-Sentinel Alert: TEE_TPM_PCR_MATCH_VIOLATION (ALT-TEE_TP-20261218084827-486)",
+    "body_preview": "OMNI-SENTINEL COGNITIVE EXECUTION ENVIRONMENT - CRITICAL SECURITY NOTIFICATION\n==============================================================================\nAlert ID:          ALT-TEE_TP-20261218084827-486\nTimestamp (UTC):   2026-12-18T08:..."
+  },
+  {
     "dispatch_id": "DSP-SLACK-533776",
     "timestamp": "2026-12-06T12:18:53.776461+00:00",
     "channel_type": "SLACK",

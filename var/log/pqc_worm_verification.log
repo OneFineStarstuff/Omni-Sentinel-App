@@ -1,0 +1,1 @@
+[2026-12-20T11:30:56.188651+00:00] [WARNING] [verify_pqc_worm_and_tee] status=WARNING_DISCREPANCIES_DETECTED | worm=GAPS_DETECTED | s3_lock=True | dag=True | PCR_MATCH=TRUE (7/7) | discrepancies=12
