@@ -18,8 +18,12 @@ import { useToast } from '../components/ui/Toast';
 import { DetailDrawer } from '../components/gien/GienComponents';
 import { HardwareAttestationView } from '../components/compliance/HardwareAttestationView';
 import { DeploymentPipelineMonitor } from '../components/compliance/DeploymentPipelineMonitor';
+import { PQCKeyRotationSchedulerDashboard } from '../components/compliance/PQCKeyRotationSchedulerDashboard';
+import { PqcWormBatchStatusDashboard } from '../components/compliance/PqcWormBatchStatusDashboard';
+import { HSMSyncDashboard } from '../components/compliance/HSMSyncDashboard';
+import { QuantumEntropyTRNGPanel } from '../components/telemetry/QuantumEntropyTRNGPanel';
 
-type CryptoTab = 'ZKML_PIPELINE' | 'PQC_WORM_LEDGER' | 'RTEE_K8S_ATTESTATION';
+type CryptoTab = 'ZKML_PIPELINE' | 'PQC_WORM_LEDGER' | 'RTEE_K8S_ATTESTATION' | 'PQC_KEY_ROTATION';
 
 export const CryptoInfrastructurePage: React.FC = () => {
   const { showToast } = useToast();
@@ -196,6 +200,17 @@ export const CryptoInfrastructurePage: React.FC = () => {
             }`}
           >
             Sub-Tab C: 48-Node RTEE &amp; GitOps
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('PQC_KEY_ROTATION')}
+            className={`px-3.5 py-2 rounded-lg border transition-colors ${
+              activeTab === 'PQC_KEY_ROTATION'
+                ? 'bg-indigo-950/90 text-indigo-300 border-indigo-500 font-bold'
+                : 'bg-gray-900 text-gray-400 border-gray-800 hover:text-gray-200'
+            }`}
+          >
+            Sub-Tab D: Key Rotation Scheduler
           </button>
         </div>
       </div>
@@ -411,6 +426,12 @@ export const CryptoInfrastructurePage: React.FC = () => {
             </div>
           </div>
 
+          {/* Live AWS S3 Object Lock WORM & Gap Validator Monitor */}
+          <PqcWormBatchStatusDashboard />
+
+          {/* Real-Time D3.js Quantum Noise Entropy Stream & TRNG Diagnostics */}
+          <QuantumEntropyTRNGPanel />
+
           {/* NIST FIPS Primitives */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {fipsPrimitives.map((fp) => (
@@ -565,6 +586,9 @@ export const CryptoInfrastructurePage: React.FC = () => {
           {/* REAL-TIME RTEE / TPM / VTPM STATUS RING & HSM HEALTH */}
           <HardwareAttestationView />
 
+          {/* HSM CLUSTER SYNCHRONIZATION & PHYSICAL TOKEN VERIFICATION DASHBOARD */}
+          <HSMSyncDashboard />
+
           {/* DEPLOYMENT PIPELINE MONITOR */}
           <DeploymentPipelineMonitor />
 
@@ -629,6 +653,13 @@ export const CryptoInfrastructurePage: React.FC = () => {
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* SUB-TAB D: PQC KEY ROTATION SCHEDULER & VERIFICATION DASHBOARD */}
+      {activeTab === 'PQC_KEY_ROTATION' && (
+        <div className="space-y-6">
+          <PQCKeyRotationSchedulerDashboard />
         </div>
       )}
 

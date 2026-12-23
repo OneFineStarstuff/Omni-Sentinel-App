@@ -10,6 +10,9 @@ import { GovernanceEventFeed } from './GovernanceEventFeed';
 import { TopBar } from './TopBar';
 import { Sidebar } from './Sidebar';
 import { BottomStatusBar } from './BottomStatusBar';
+import { WorkspaceTabs } from './WorkspaceTabs';
+import { CriticalEventTickerBanner } from './CriticalEventTickerBanner';
+import { RemediationWorkflowModal } from '../remediation/RemediationWorkflowModal';
 import { ControlPanel } from '../ui/ControlPanel';
 import { SupervisoryFABMenu } from '../ui/SupervisoryFABMenu';
 import { usePDoomMonitor } from '../../hooks/usePDoomMonitor';
@@ -38,6 +41,7 @@ export const Layout = () => {
   const [isVoiceNavActive, setIsVoiceNavActive] = useState(false);
   const [showVoiceDrawer, setShowVoiceDrawer] = useState(false);
   const [showEventFeed, setShowEventFeed] = useState(false);
+  const [showRemediationModal, setShowRemediationModal] = useState(false);
   const {
     transcript,
     lastAction,
@@ -117,6 +121,8 @@ export const Layout = () => {
       data-theme-class={themeCssClass}
     >
       <TopBar />
+      <CriticalEventTickerBanner onOpenRemediation={() => setShowRemediationModal(true)} />
+      <WorkspaceTabs onOpenRemediation={() => setShowRemediationModal(true)} />
 
       {/* Web Speech API Voice-Activated Navigation Status & Command Bar */}
       {showVoiceDrawer && (
@@ -322,6 +328,10 @@ export const Layout = () => {
       <GovernanceEventFeed
         isOpen={showEventFeed}
         onClose={() => setShowEventFeed(false)}
+      />
+      <RemediationWorkflowModal
+        isOpen={showRemediationModal}
+        onClose={() => setShowRemediationModal(false)}
       />
       <BottomStatusBar />
       <ControlPanel />
