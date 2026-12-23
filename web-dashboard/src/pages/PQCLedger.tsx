@@ -15,6 +15,8 @@ import {
   Terminal,
   KeyRound,
   Layers,
+  Search,
+  RotateCcw,
 } from 'lucide-react';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { authenticateBiometrics } from '../utils/webAuthn';
@@ -24,6 +26,8 @@ import { PqcWormBatchStatusDashboard } from '../components/compliance/PqcWormBat
 import { AuditLedgerHistory } from '../components/compliance/AuditLedgerHistory';
 import { PQCLedgerVisualizer } from '../components/telemetry/PQCLedgerVisualizer';
 import { PQCAuditJournal } from '../components/compliance/PQCAuditJournal';
+import { PQCKeyRotationSchedulerDashboard } from '../components/compliance/PQCKeyRotationSchedulerDashboard';
+import { QuantumEntropyTRNGPanel } from '../components/telemetry/QuantumEntropyTRNGPanel';
 
 interface ChainNode {
   id: string;
@@ -142,6 +146,8 @@ export const PQCLedger = () => {
   const [selectedPrimitiveFilter, setSelectedPrimitiveFilter] = useState<
     'ALL' | 'FIPS_203' | 'FIPS_204' | 'FIPS_205'
   >('ALL');
+  const [ledgerSearchQuery, setLedgerSearchQuery] = useState('');
+  const [blockFipsFilter, setBlockFipsFilter] = useState<'ALL' | 'FIPS 204' | 'FIPS 205' | 'HYBRID'>('ALL');
   const [liveHeartbeatCount, setLiveHeartbeatCount] = useState(142890);
   const [lastVerifiedUtc, setLastVerifiedUtc] = useState(
     new Date().toISOString().substring(11, 19) + ' UTC'
@@ -278,10 +284,36 @@ export const PQCLedger = () => {
   };
 
   const filteredAuditSteps = auditSteps.filter((step) => {
-    if (selectedPrimitiveFilter === 'ALL') return true;
-    if (selectedPrimitiveFilter === 'FIPS_203') return step.primitive.includes('FIPS 203');
-    if (selectedPrimitiveFilter === 'FIPS_204') return step.primitive.includes('FIPS 204');
-    if (selectedPrimitiveFilter === 'FIPS_205') return step.primitive.includes('FIPS 205');
+    if (selectedPrimitiveFilter === 'FIPS_203' && !step.primitive.includes('FIPS 203')) return false;
+    if (selectedPrimitiveFilter === 'FIPS_204' && !step.primitive.includes('FIPS 204')) return false;
+    if (selectedPrimitiveFilter === 'FIPS_205' && !step.primitive.includes('FIPS 205')) return false;
+    const q = ledgerSearchQuery.trim().toLowerCase();
+    if (
+      q &&
+      !step.operation.toLowerCase().includes(q) &&
+      !step.targetBlockId.toLowerCase().includes(q) &&
+      !step.computedDigest.toLowerCase().includes(q) &&
+      !step.primitive.toLowerCase().includes(q)
+    ) {
+      return false;
+    }
+    return true;
+  });
+
+  const filteredChainNodes = chainNodes.filter((node) => {
+    if (blockFipsFilter !== 'ALL' && !node.fipsStandard.includes(blockFipsFilter)) return false;
+    const q = ledgerSearchQuery.trim().toLowerCase();
+    if (
+      q &&
+      !node.id.toLowerCase().includes(q) &&
+      !String(node.blockHeight).includes(q) &&
+      !node.hash.toLowerCase().includes(q) &&
+      !node.merkleRoot.toLowerCase().includes(q) &&
+      !node.algo.toLowerCase().includes(q) &&
+      !node.s3ObjectLock.objectKey.toLowerCase().includes(q)
+    ) {
+      return false;
+    }
     return true;
   });
 
@@ -660,13 +692,50 @@ export const PQCLedger = () => {
       </div>
 
       {/* Chain-of-Custody DAG Visualization */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <h2 className="text-cyan-400 uppercase tracking-widest text-xs mb-6 flex items-center gap-2">
-          <GitCommit className="w-4 h-4" /> Cryptographic Chain of Custody (Merkle-DAG to AWS S3 Object Lock)
-        </h2>
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <h2 className="text-cyan-400 uppercase tracking-widest text-xs flex items-center gap-2">
+            <GitCommit className="w-4 h-4" /> Cryptographic Chain of Custody (Merkle-DAG to AWS S3 Object Lock)
+          </h2>
+          <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2" />
+              <input
+                type="text"
+                data-testid="pqc-ledger-search-input"
+                value={ledgerSearchQuery}
+                onChange={(e) => setLedgerSearchQuery(e.target.value)}
+                placeholder="Search block, hash, root, algorithm..."
+                className="bg-slate-950 border border-slate-700 rounded-lg pl-8 pr-3 py-1 text-slate-200 text-xs placeholder-slate-500 focus:outline-none focus:border-cyan-500 w-60"
+              />
+            </div>
+            <select
+              value={blockFipsFilter}
+              onChange={(e) => setBlockFipsFilter(e.target.value as 'ALL' | 'FIPS 204' | 'FIPS 205' | 'HYBRID')}
+              className="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-slate-200 text-xs"
+            >
+              <option value="ALL">All FIPS</option>
+              <option value="HYBRID">Hybrid 203/204/205</option>
+              <option value="FIPS 204">FIPS 204 (ML-DSA)</option>
+              <option value="FIPS 205">FIPS 205 (SLH-DSA)</option>
+            </select>
+            {(ledgerSearchQuery || blockFipsFilter !== 'ALL') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setLedgerSearchQuery('');
+                  setBlockFipsFilter('ALL');
+                }}
+                className="px-2 py-1 rounded border border-slate-700 bg-slate-950 text-amber-300 text-[11px] flex items-center gap-1"
+              >
+                <RotateCcw className="w-3 h-3" /> Clear
+              </button>
+            )}
+          </div>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {chainNodes.map((node) => {
+          {filteredChainNodes.map((node) => {
             const isSelected = selectedNode.id === node.id;
             return (
               <div
@@ -835,6 +904,9 @@ export const PQCLedger = () => {
         </div>
       </div>
 
+      {/* Real-Time D3.js Quantum Noise Entropy Stream & TRNG Diagnostic Panel */}
+      <QuantumEntropyTRNGPanel />
+
       {/* D3.js Post-Quantum Merkle-DAG Signature Visualizer */}
       <PQCLedgerVisualizer />
 
@@ -843,6 +915,9 @@ export const PQCLedger = () => {
 
       {/* Paginated Searchable Merkle-DAG Audit Ledger History */}
       <AuditLedgerHistory />
+
+      {/* PQC Key Rotation Scheduler & Verification Dashboard */}
+      <PQCKeyRotationSchedulerDashboard />
     </div>
   );
 };

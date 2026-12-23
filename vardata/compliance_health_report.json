@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-11-26T11:34:01.656643+00:00",
+  "generated_at_utc": "2026-12-18T08:48:28.025286+00:00",
   "verifier": "omni_worm_tee_verifier.py v1.0",
   "overall_compliance_health": "ATTENTION_REQUIRED",
   "summary": {
@@ -10,17 +10,17 @@
     "deviation_count": 1
   },
   "pqc_worm_verification": {
-    "checked_at_utc": "2026-11-26T11:34:01.657153+00:00",
+    "checked_at_utc": "2026-12-18T08:48:28.025294+00:00",
     "worm_compliant": false,
     "status": "NON_COMPLIANT",
     "s3_bucket": "s3://omni-sentinel-pqc-worm-audit",
-    "total_batches": 11,
-    "committed_locked_batches": 9,
+    "total_batches": 12,
+    "committed_locked_batches": 10,
     "failed_batches_in_history": 2,
-    "latest_batch_id": "BATCH-PQC-20261116181458-0011",
+    "latest_batch_id": "BATCH-PQC-20261202115520-0012",
     "latest_batch_status": "COMMITTED_LOCKED",
-    "last_commit_timestamp": "2026-11-16T18:14:58.756921+00:00",
-    "minutes_since_last_commit": 13999.05,
+    "last_commit_timestamp": "2026-12-02T11:55:20.138840+00:00",
+    "minutes_since_last_commit": 22853.13,
     "max_allowed_delay_minutes": 30,
     "schedule_sla_met": false,
     "s3_object_lock_config": {
@@ -38,11 +38,11 @@
       }
     },
     "issues": [
-      "Latest pqc_worm_logger.py batch commit (BATCH-PQC-20261116181458-0011) is 13999.05m old (exceeds 30m SLA)."
+      "Latest pqc_worm_logger.py batch commit (BATCH-PQC-20261202115520-0012) is 22853.13m old (exceeds 30m SLA)."
     ]
   },
   "tee_tpm_pcr_verification": {
-    "checked_at_utc": "2026-11-26T11:34:01.657873+00:00",
+    "checked_at_utc": "2026-12-18T08:48:28.025563+00:00",
     "all_pcr_match_true": true,
     "pcr_match_status": "TRUE",
     "total_nodes": 7,
@@ -127,13 +127,13 @@
     {
       "subsystem": "pqc_worm_logger.py / AWS S3 Object Lock",
       "severity": "HIGH",
-      "description": "Latest pqc_worm_logger.py batch commit (BATCH-PQC-20261116181458-0011) is 13999.05m old (exceeds 30m SLA).",
+      "description": "Latest pqc_worm_logger.py batch commit (BATCH-PQC-20261202115520-0012) is 22853.13m old (exceeds 30m SLA).",
       "remediation": "Run `python3 pqc_worm_logger.py --commit-batch` and enable a 15-minute CronJob."
     }
   ],
   "forensic_proof": {
-    "sha3_384_hash": "14cdbd5fcba1a6472181fcfddb798d5c150a5344eb97065bba5dbb1a4bcd68b251ff738bd889cfef846e9a8fcd1bfe60",
-    "signature_fips_204": "mldsa87_14cdbd5fcba1a6472181fcfddb798d5c150a5344eb97065bba5dbb1a4bcd68b251ff738bd889cfef846e9a8fcd1bfe60",
+    "sha3_384_hash": "b8dec12f1a710808224766e7eb03e1dbc9b8fb452771d9929463b5a35cd719f92a304f9f08d9f4c9326b7f8ab318f312",
+    "signature_fips_204": "mldsa87_b8dec12f1a710808224766e7eb03e1dbc9b8fb452771d9929463b5a35cd719f92a304f9f08d9f4c9326b7f8ab318f312",
     "pqc_standard": "NIST FIPS 204 (ML-DSA-87)"
   }
 }

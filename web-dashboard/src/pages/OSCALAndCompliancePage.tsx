@@ -30,6 +30,7 @@ import { OSCALValidationTool } from '../components/compliance/OSCALValidationToo
 import { ComplianceBreachDensityHeatmap } from '../components/compliance/ComplianceBreachDensityHeatmap';
 import { generateBrandedOscalCompliancePdf } from '../utils/oscalPdfReportGenerator';
 import { RegulatoryExportEngine } from '../components/compliance/RegulatoryExportEngine';
+import { ComplianceAuditTrendViewer } from '../components/compliance/ComplianceAuditTrendViewer';
 
 interface SignedOscalArtefact {
   id: string;
@@ -299,6 +300,9 @@ epoch_transition_permitted {
           <div className="text-[11px] text-gray-400 mt-1">15 Statutory + 5 Treaty-Grade</div>
         </div>
       </div>
+
+      {/* SECTION A.5: COMPLIANCE AUDIT HISTORY & TREND REPORT VIEWER */}
+      <ComplianceAuditTrendViewer />
 
       {/* SECTION B: INTERACTIVE CROSS-JURISDICTIONAL COMPLIANCE DATA-GRID */}
       <CrossJurisdictionalComplianceDataGrid />

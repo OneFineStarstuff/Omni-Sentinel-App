@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-02T04:37:47.416647+00:00",
+  "generated_at_utc": "2026-12-18T08:48:28.024572+00:00",
   "monitor_version": "Omni-Sentinel TEE/TPM Periodic Attestation Monitor v2.0",
   "overall_status": "HEALTHY",
   "required_invariant": "PCR_MATCH=TRUE",
@@ -79,6 +79,6 @@
   "failed_attestations": [],
   "latency_warnings": [],
   "alert_id": null,
-  "report_sha3_384": "e3054a75d36437b6e3b32db0ea112e2d74f18ee0a0f72320099d14615bba6f3ea5016cfef9ede989b81acc71985758f9",
-  "signature_fips_204": "mldsa87_e3054a75d36437b6e3b32db0ea112e2d74f18ee0a0f72320099d14615bba6f3ea5016cfef9ede989b81acc71985758f9"
+  "report_sha3_384": "cf2668cf1f875ef62a04345adcdb91f1e61809af30cfb084228bcdefc0a6fb0885ff8e8e3d42c3d394361871c4fdb9c1",
+  "signature_fips_204": "mldsa87_cf2668cf1f875ef62a04345adcdb91f1e61809af30cfb084228bcdefc0a6fb0885ff8e8e3d42c3d394361871c4fdb9c1"
 }

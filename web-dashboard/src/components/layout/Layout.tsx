@@ -10,6 +10,9 @@ import { GovernanceEventFeed } from './GovernanceEventFeed';
 import { TopBar } from './TopBar';
 import { Sidebar } from './Sidebar';
 import { BottomStatusBar } from './BottomStatusBar';
+import { WorkspaceTabs } from './WorkspaceTabs';
+import { CriticalEventTickerBanner } from './CriticalEventTickerBanner';
+import { RemediationWorkflowModal } from '../remediation/RemediationWorkflowModal';
 import { ControlPanel } from '../ui/ControlPanel';
 import { SupervisoryFABMenu } from '../ui/SupervisoryFABMenu';
 import { usePDoomMonitor } from '../../hooks/usePDoomMonitor';
@@ -38,6 +41,8 @@ export const Layout = () => {
   const [isVoiceNavActive, setIsVoiceNavActive] = useState(false);
   const [showVoiceDrawer, setShowVoiceDrawer] = useState(false);
   const [showEventFeed, setShowEventFeed] = useState(false);
+  const [showRemediationModal, setShowRemediationModal] = useState(false);
+  const [scanlinesEnabled, setScanlinesEnabled] = useState(true);
   const {
     transcript,
     lastAction,
@@ -112,11 +117,25 @@ export const Layout = () => {
 
   return (
     <div
-      className={`${themeCssClass} flex flex-col h-screen overflow-hidden transition-colors ${themeClasses.appBg}`}
+      className={`${themeCssClass} relative flex flex-col h-screen overflow-hidden transition-colors ${themeClasses.appBg}`}
       data-theme={theme}
       data-theme-class={themeCssClass}
     >
+      {/* Non-blocking immersive operator cockpit CRT scanline & vignette overlays */}
+      {scanlinesEnabled && (
+        <div
+          aria-hidden="true"
+          data-testid="cockpit-scanline-overlay"
+          className="pointer-events-none fixed inset-0 z-40 overflow-hidden"
+        >
+          <div className="absolute inset-0 cockpit-scanlines" />
+          <div className="absolute inset-0 cockpit-vignette" />
+          <div className="absolute inset-x-0 top-0 cockpit-scan-sweep" />
+        </div>
+      )}
       <TopBar />
+      <CriticalEventTickerBanner onOpenRemediation={() => setShowRemediationModal(true)} />
+      <WorkspaceTabs onOpenRemediation={() => setShowRemediationModal(true)} />
 
       {/* Web Speech API Voice-Activated Navigation Status & Command Bar */}
       {showVoiceDrawer && (
@@ -191,9 +210,9 @@ export const Layout = () => {
           </div>
           <div
             key="main"
-            className={`${themeClasses.mainBg} border rounded flex flex-col overflow-hidden shadow-lg transition-colors ${
+            className={`${themeClasses.mainBg} neon-glow-cyan border rounded flex flex-col overflow-hidden shadow-lg transition-all ${
               isBreach
-                ? 'border-red-500/50 shadow-[0_0_15px_rgba(239,68,68,0.2)]'
+                ? 'neon-glow-rose border-red-500/70'
                 : ''
             }`}
           >
@@ -278,6 +297,19 @@ export const Layout = () => {
                   <span>EVENT FEED</span>
                   <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping" />
                 </button>
+                <button
+                  type="button"
+                  data-testid="toggle-cockpit-hud-fx-btn"
+                  onClick={() => setScanlinesEnabled((prev) => !prev)}
+                  className={`px-2 py-0.5 rounded text-[10px] border transition-all font-bold ${
+                    scanlinesEnabled
+                      ? 'bg-cyan-950/80 border-cyan-500/80 text-cyan-200 shadow-[0_0_10px_rgba(34,211,238,0.25)]'
+                      : 'bg-slate-900/60 border-slate-700 text-slate-400 hover:text-slate-200'
+                  }`}
+                  title="Toggle immersive CRT scanline overlay & HUD sweep"
+                >
+                  {scanlinesEnabled ? 'HUD FX: ON' : 'HUD FX: OFF'}
+                </button>
                 <div className="h-3 w-px bg-slate-700 mx-0.5" />
                 {/* Layout Theme Switcher toggling between default, cyberpunk, and high-contrast CSS classes */}
                 <div
@@ -322,6 +354,10 @@ export const Layout = () => {
       <GovernanceEventFeed
         isOpen={showEventFeed}
         onClose={() => setShowEventFeed(false)}
+      />
+      <RemediationWorkflowModal
+        isOpen={showRemediationModal}
+        onClose={() => setShowRemediationModal(false)}
       />
       <BottomStatusBar />
       <ControlPanel />
