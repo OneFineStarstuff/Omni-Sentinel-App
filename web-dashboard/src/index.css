@@ -72,6 +72,113 @@
   .animate-risk-glow {
     animation: riskAlertGlow 2.6s ease-in-out infinite;
   }
+
+  /* Immersive Operator Cockpit Scanline Overlay (non-blocking) */
+  .cockpit-scanlines {
+    background-image: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.2) 0px,
+      rgba(0, 0, 0, 0.2) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    background-size: 100% 3px;
+    opacity: 0.42;
+  }
+
+  .cockpit-vignette {
+    background: radial-gradient(
+      ellipse at center,
+      transparent 62%,
+      rgba(2, 6, 23, 0.58) 100%
+    );
+  }
+
+  @keyframes scanSweep {
+    0% {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
+    12% {
+      opacity: 0.26;
+    }
+    88% {
+      opacity: 0.22;
+    }
+    100% {
+      transform: translateY(100vh);
+      opacity: 0;
+    }
+  }
+
+  .cockpit-scan-sweep {
+    height: 110px;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      rgba(34, 211, 238, 0.08),
+      transparent
+    );
+    animation: scanSweep 9s linear infinite;
+  }
+
+  /* Neon Glow Hover & Active Transitions */
+  .neon-glow-cyan {
+    transition: box-shadow 220ms ease, border-color 220ms ease;
+    box-shadow: 0 0 14px rgba(34, 211, 238, 0.12), inset 0 1px 0 rgba(103, 232, 249, 0.08);
+  }
+
+  .neon-glow-cyan:hover {
+    border-color: rgba(34, 211, 238, 0.72);
+    box-shadow: 0 0 24px rgba(34, 211, 238, 0.24), inset 0 1px 0 rgba(103, 232, 249, 0.18);
+  }
+
+  .neon-glow-emerald {
+    transition: box-shadow 220ms ease, border-color 220ms ease;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.14);
+  }
+
+  .neon-glow-rose {
+    transition: box-shadow 220ms ease, border-color 220ms ease;
+    box-shadow: 0 0 16px rgba(244, 63, 94, 0.22);
+  }
+
+  /* High-Contrast Terminal Telemetry Accents */
+  .cockpit-hud-card {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cockpit-hud-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.55), transparent);
+    pointer-events: none;
+  }
+
+  .terminal-accent-text {
+    text-shadow: 0 0 8px rgba(34, 211, 238, 0.35);
+    letter-spacing: 0.06em;
+  }
+
+  .terminal-telemetry-readout {
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 10px currentColor;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cockpit-scan-sweep,
+    .animate-pulse-smooth,
+    .animate-heartbeat-beat,
+    .animate-stream-glow,
+    .animate-risk-glow {
+      animation: none !important;
+    }
+  }
 }
 
 /* Default Global Theme Class (.default) */

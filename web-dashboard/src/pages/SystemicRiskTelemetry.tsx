@@ -63,6 +63,7 @@ import { SeveritySourceFilterToolbar } from '../components/analytics/SeveritySou
 import { GsriAnomalyDrilldownModal } from '../components/analytics/GsriAnomalyDrilldownModal';
 import { CrossDomainVulnerabilityMatrix } from '../components/analytics/CrossDomainVulnerabilityMatrix';
 import { MonteCarloStressTestDashboard } from '../components/analytics/MonteCarloStressTestDashboard';
+import { WebSocketManagerPanel } from '../components/telemetry/WebSocketManagerPanel';
 import { exportComplianceAndTelemetryLogsCsv, TelemetryAnomalyRecord } from '../utils/complianceTelemetryCsvExporter';
 import { THRESHOLD_CONFIG_UPDATED_EVENT } from '../services/gsriTeeMonitoringService';
 
@@ -439,6 +440,9 @@ export const SystemicRiskTelemetry = () => {
         </div>
       </div>
       
+      {/* Sub-Second WebSocket Connection Manager */}
+      <WebSocketManagerPanel />
+
       {/* Real-Time WebSocket & Reactive RxJS Telemetry Streaming Controls */}
       <div
         data-testid="telemetry-websocket-rxjs-bar"
