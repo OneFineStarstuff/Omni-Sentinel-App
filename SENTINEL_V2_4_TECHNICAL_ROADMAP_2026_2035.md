@@ -245,3 +245,27 @@ This section documents **every continuously looping or scheduled monitoring and 
 6. **Real Cryptographic Verification**: Are you ready to integrate a real FIPS 204 ML-DSA library (e.g., `liboqs-python` or `pqcrypto`) in the backend audit pipeline to replace deterministic `mldsa87_` hash-prefixed placeholders, and gate `RemediationWorkflowModal` actions behind role-based auth?
 7. **Automated Testing & CI**: Should we add a Playwright smoke test suite across the 4 unified workspace tabs, `RemediationWorkflowModal`, and `RiskForecaster` sliders, plus pytest coverage for `verify_pqc_worm_and_tee.py` and `sentinel_vardata_api.py`?
 </content>
+
+
+---
+
+# 9. Zero-Knowledge-Proof (ZKP) Verification Layer Expansion (2026–2035)
+
+## 9.1 Architectural Objective
+To enable **enterprise-grade regulatory compliance and secure third-party auditing of AGI/ASI containment metrics without exposing proprietary model weights, prompts, or PII**, v2.4 adds a formal four-stage ZKP Verification Layer anchored to hardware TEEs and the immutable PQC WORM ledger:
+
+1. **Private Witness Capture (TEE-Bound):** Confidential enclaves (`AMD SEV-SNP`, `Intel TDX`, `NVIDIA CC`) commit inference activations, weight Merkle roots, `S_sys` / `G-SRI` calculations, and `CFE-1.0` invariant outcomes into a Pedersen/Poseidon commitment inside attested memory (`PCR_MATCH=TRUE`).
+2. **Tiered Constraint Circuits:**
+   - **2026–2028 (Groth16 / BN254):** Sub-2ms runtime verification for high-frequency EAIP v2.4 admission gating and `delta_drift` bounds checks.
+   - **2028–2031 (PLONK / Universal SRS):** Updatable circuits accommodating mid-cycle EU AI Act Annex IV and DORA rule revisions without regenerating trusted setup ceremonies.
+   - **2031–2035 (zk-STARK / FRI):** Post-quantum transparent proofs eliminating trusted setup assumptions and guaranteeing perpetual archival verifiability alongside SLH-DSA (FIPS 205).
+3. **Recursive Proof Aggregation (SnarkPack / Halo2):** Batches 256 containment compliance proofs at a `48:1` compression ratio into a single verification receipt, lowering regulator audit verification cost to milliseconds.
+4. **Immutable WORM Anchoring & Public Verification Key Registry:** Aggregated proof roots commit via `pqc_worm_logger.py` into `s3://omni-sentinel-pqc-worm-audit` (`COMPLIANCE` mode, 10-year retention) and surface inside `ImmutableWormAuditPanel.tsx` for automated SHA-384 Merkle-DAG re-verification.
+
+## 9.2 ZKP Containment Metric Proof Milestones (2026–2035)
+| Phase | Years | ZKP Target & Circuit Scope | Verification SLA | Acceptance Gate |
+| :--- | :--- | :--- | :--- | :--- |
+| **ZKP-1: Proof-of-Attestation** | 2026–2027 | Prove `PCR_MATCH=TRUE` & `delta_oscal < 0.02` without disclosing enclave firmware maps | `< 50 ms` batch verify | 100% CI gate pass on `ImmutableWormAuditPanel` |
+| **ZKP-2: Proof-of-Containment** | 2028–2029 | Prove `S_sys < 0.85`, `G-SRI < 0.60`, and `L <= L_max` per inference window | `< 10 ms` runtime gate | External auditor verifies 256-proof SnarkPack root |
+| **ZKP-3: Proof-of-Alignment** | 2030–2032 | Prove `CFE-1.0` invariant checks & bias/fairness bounds via updatable PLONK circuits | `< 25 ms` per epoch | Zero weight/PII leakage confirmed by red-team |
+| **ZKP-4: Post-Quantum Archive** | 2033–2035 | Migrate all historical & live compliance proofs to transparent FRI `zk-STARKs` | `< 120 ms` archival audit | 10-year quantum-safe verification parity |

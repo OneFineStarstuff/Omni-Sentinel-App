@@ -7,6 +7,7 @@ import { PQCAuditJournal } from '../components/compliance/PQCAuditJournal';
 import { PQCLedgerVisualizer } from '../components/telemetry/PQCLedgerVisualizer';
 import { AuditActionWorkflow } from '../components/compliance/AuditActionWorkflow';
 import { PQCKeyRotationSchedulerDashboard } from '../components/compliance/PQCKeyRotationSchedulerDashboard';
+import { ImmutableWormAuditPanel } from '../components/compliance/ImmutableWormAuditPanel';
 
 // Mock data for roadmap
 const roadmapEvents = [
@@ -437,6 +438,9 @@ export const PQCComplianceAudit = () => {
           </div>
         </div>
       </div>
+
+      {/* Immutable WORM Audit Log Inspector & Automated SHA-384 Proof Verifier */}
+      <ImmutableWormAuditPanel />
 
       {/* D3.js Merkle-DAG Audit Ledger & NIST FIPS 203/204/205 Signature Visualizer */}
       <PQCLedgerVisualizer />

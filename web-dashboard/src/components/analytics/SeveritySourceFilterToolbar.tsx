@@ -27,6 +27,7 @@ export interface SeveritySourceFilterToolbarProps {
   containmentLogs: { time: string; type: string; message: string }[];
   onFilteredCountChange?: (count: number, records: TelemetryAnomalyRecord[]) => void;
   onCsvExported?: (fileName: string, rowCount: number) => void;
+  onSelectAnomaly?: (record: TelemetryAnomalyRecord) => void;
 }
 
 const SEVERITIES: Array<'ALL' | LogSeverityLevel> = [
@@ -57,6 +58,7 @@ export const SeveritySourceFilterToolbar: React.FC<SeveritySourceFilterToolbarPr
   rxjsSimEnabled,
   containmentLogs,
   onCsvExported,
+  onSelectAnomaly,
 }) => {
   const [selectedSeverity, setSelectedSeverity] = useState<'ALL' | LogSeverityLevel>('ALL');
   const [selectedSource, setSelectedSource] = useState<'ALL' | TelemetryLogSource>('ALL');
@@ -377,7 +379,10 @@ export const SeveritySourceFilterToolbar: React.FC<SeveritySourceFilterToolbarPr
           filteredAnomalies.map((an) => (
             <div
               key={an.id}
+              onClick={() => onSelectAnomaly?.(an)}
               className={`rounded-lg border px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+                onSelectAnomaly ? 'cursor-pointer hover:border-cyan-500/70' : ''
+              } ${
                 an.severity === 'CRITICAL' && !an.acknowledged
                   ? 'bg-rose-950/25 border-rose-700/70'
                   : 'bg-slate-950/80 border-slate-800'
@@ -420,7 +425,10 @@ export const SeveritySourceFilterToolbar: React.FC<SeveritySourceFilterToolbarPr
                 ) : (
                   <button
                     type="button"
-                    onClick={() => setAckIds((prev) => [...prev, an.id])}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setAckIds((prev) => [...prev, an.id]);
+                    }}
                     className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] text-cyan-300"
                   >
                     Ack

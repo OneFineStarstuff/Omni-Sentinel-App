@@ -60,7 +60,10 @@ import { GuidedIncidentRemediationPanel } from '../components/compliance/GuidedI
 import { GlobalThreatVectorHeatmap } from '../components/analytics/GlobalThreatVectorHeatmap';
 import { AttackVectorAnomalyTimelineD3 } from '../components/analytics/AttackVectorAnomalyTimelineD3';
 import { SeveritySourceFilterToolbar } from '../components/analytics/SeveritySourceFilterToolbar';
-import { exportComplianceAndTelemetryLogsCsv } from '../utils/complianceTelemetryCsvExporter';
+import { GsriAnomalyDrilldownModal } from '../components/analytics/GsriAnomalyDrilldownModal';
+import { CrossDomainVulnerabilityMatrix } from '../components/analytics/CrossDomainVulnerabilityMatrix';
+import { MonteCarloStressTestDashboard } from '../components/analytics/MonteCarloStressTestDashboard';
+import { exportComplianceAndTelemetryLogsCsv, TelemetryAnomalyRecord } from '../utils/complianceTelemetryCsvExporter';
 import { THRESHOLD_CONFIG_UPDATED_EVENT } from '../services/gsriTeeMonitoringService';
 
 // Generate some initial historical mock data for D3
@@ -123,6 +126,7 @@ export const SystemicRiskTelemetry = () => {
   const [ssysSeverityOverride, setSsysSeverityOverride] = useState<number | null>(null);
   const [selectedPrimaryDrilldown, setSelectedPrimaryDrilldown] = useState<string>('S_sys (Systemic Risk)');
   const [drilldownModalData, setDrilldownModalData] = useState<MetricDrilldownData | null>(null);
+  const [selectedAnomaly, setSelectedAnomaly] = useState<TelemetryAnomalyRecord | null>(null);
   const [gsriConfig, setGsriConfig] = useState<GSRIThresholdConfig>(() => loadGSRIThresholdConfig());
   const [showGsriConfigModal, setShowGsriConfigModal] = useState(false);
   const [containmentLogs, setContainmentLogs] = useState<{time: string, type: string, message: string}[]>([
@@ -647,10 +651,36 @@ export const SystemicRiskTelemetry = () => {
         wsConnected={wsState === 'CONNECTED'}
         rxjsSimEnabled={rxjsSimEnabled}
         containmentLogs={containmentLogs}
+        onSelectAnomaly={(rec) => setSelectedAnomaly(rec)}
         onCsvExported={(fileName, rowCount) => {
           showToast(`Exported ${rowCount} filtered anomaly rows to ${fileName}.`, {
             title: 'Filtered G-SRI Anomalies CSV Ready',
             variant: 'SUCCESS',
+          });
+        }}
+      />
+
+      <GsriAnomalyDrilldownModal
+        anomaly={selectedAnomaly}
+        onClose={() => setSelectedAnomaly(null)}
+        onAcknowledge={(id) => {
+          showToast(`Acknowledged G-SRI vector spike ${id}.`, {
+            title: 'Anomaly Acknowledged',
+            variant: 'SUCCESS',
+          });
+        }}
+        onIsolateCluster={(cluster) => {
+          setContainmentLogs((logs) => [
+            {
+              time: new Date().toISOString(),
+              type: 'AUTO',
+              message: `Operator isolated cluster ${cluster} from G-SRI drilldown modal.`,
+            },
+            ...logs,
+          ]);
+          showToast(`Isolation command dispatched for ${cluster}.`, {
+            title: 'Cluster Isolation Triggered',
+            variant: 'CRITICAL',
           });
         }}
       />
@@ -919,6 +949,7 @@ export const SystemicRiskTelemetry = () => {
             liveDeltaDrift={simActive ? 0.0 : telemetry.delta_drift}
           />
           <AttackVectorAnomalyTimelineD3 />
+          <CrossDomainVulnerabilityMatrix />
           <AgiAsiContainmentRiskMatrix />
           <ContainmentRiskMap />
         </div>
@@ -927,6 +958,7 @@ export const SystemicRiskTelemetry = () => {
       {/* TAB 3: CASCADING & WHAT-IF DRILLS */}
       {activeTelemetryTab === 'SIMULATION_HEATMAPS' && (
         <div className="space-y-6">
+          <MonteCarloStressTestDashboard />
           <CsriCgriDrilldownPanel
             selectedPrimaryChart={selectedPrimaryDrilldown}
             onSelectPrimaryChart={setSelectedPrimaryDrilldown}

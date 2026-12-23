@@ -11,6 +11,7 @@ import { TopBar } from './TopBar';
 import { Sidebar } from './Sidebar';
 import { BottomStatusBar } from './BottomStatusBar';
 import { WorkspaceTabs } from './WorkspaceTabs';
+import { CriticalEventTickerBanner } from './CriticalEventTickerBanner';
 import { RemediationWorkflowModal } from '../remediation/RemediationWorkflowModal';
 import { ControlPanel } from '../ui/ControlPanel';
 import { SupervisoryFABMenu } from '../ui/SupervisoryFABMenu';
@@ -120,6 +121,7 @@ export const Layout = () => {
       data-theme-class={themeCssClass}
     >
       <TopBar />
+      <CriticalEventTickerBanner onOpenRemediation={() => setShowRemediationModal(true)} />
       <WorkspaceTabs onOpenRemediation={() => setShowRemediationModal(true)} />
 
       {/* Web Speech API Voice-Activated Navigation Status & Command Bar */}
