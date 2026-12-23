@@ -1,0 +1,98 @@
+{
+  "verified_at_utc": "2026-12-20T11:30:56.181396+00:00",
+  "verifier": "verify_pqc_worm_and_tee.py v2.4",
+  "max_gap_minutes": 65,
+  "overall_status": "WARNING_DISCREPANCIES_DETECTED",
+  "compliant": false,
+  "worm_audit": {
+    "target_s3_bucket": "s3://omni-sentinel-pqc-worm-audit",
+    "overall_status": "GAPS_DETECTED",
+    "gapless_verified": false,
+    "s3_object_lock_compliant": true,
+    "merkle_dag_chain_intact": true,
+    "total_batches": 12,
+    "committed_locked_batches": 10,
+    "failed_batches": 2,
+    "sequence_or_schedule_gaps": 10,
+    "minutes_since_last_execution": 25895.6,
+    "schedule_overdue_minutes": 25835.6,
+    "last_execution": "2026-12-02T11:55:20.138840+00:00",
+    "next_scheduled_run": "2026-12-02T12:55:20.138840+00:00"
+  },
+  "tee_tpm_attestation": {
+    "pcr_match_status": "TRUE",
+    "all_pcr_match_true": true,
+    "total_nodes": 7,
+    "verified_count": 7,
+    "violated_count": 0,
+    "attestation_density_pct": 100.0
+  },
+  "discrepancies": [
+    {
+      "severity": "HIGH",
+      "category": "FAILED_BATCH_GAP",
+      "message": "Batch BATCH-PQC-20260920035532-0002 has status=FAILED: S3 ObjectLockPutObjectFailed: Bucket compliance lock policy rejection."
+    },
+    {
+      "severity": "CRITICAL",
+      "category": "SCHEDULE_TEMPORAL_GAP",
+      "message": "Gap of 33350.9m between BATCH-PQC-20260920035648-0004 and BATCH-PQC-20261013074745-0005 exceeded 65m SLA."
+    },
+    {
+      "severity": "CRITICAL",
+      "category": "SCHEDULE_TEMPORAL_GAP",
+      "message": "Gap of 2157.7m between BATCH-PQC-20261013074745-0005 and BATCH-PQC-20261014194530-0006 exceeded 65m SLA."
+    },
+    {
+      "severity": "HIGH",
+      "category": "FAILED_BATCH_GAP",
+      "message": "Batch BATCH-PQC-20261014194547-0007 has status=FAILED: AWS S3 Object Lock 403 Access Denied."
+    },
+    {
+      "severity": "CRITICAL",
+      "category": "SCHEDULE_TEMPORAL_GAP",
+      "message": "Gap of 16584.0m between BATCH-PQC-20261014194530-0006 and BATCH-PQC-20261026080927-0008 exceeded 65m SLA."
+    },
+    {
+      "severity": "CRITICAL",
+      "category": "SCHEDULE_TEMPORAL_GAP",
+      "message": "Gap of 20283.0m between BATCH-PQC-20261026080927-0008 and BATCH-PQC-20261109101225-0009 exceeded 65m SLA."
+    },
+    {
+      "severity": "CRITICAL",
+      "category": "SCHEDULE_TEMPORAL_GAP",
+      "message": "Gap of 2875.0m between BATCH-PQC-20261109101225-0009 and BATCH-PQC-20261111100725-0010 exceeded 65m SLA."
+    },
+    {
+      "severity": "CRITICAL",
+      "category": "SCHEDULE_TEMPORAL_GAP",
+      "message": "Gap of 7687.6m between BATCH-PQC-20261111100725-0010 and BATCH-PQC-20261116181458-0011 exceeded 65m SLA."
+    },
+    {
+      "severity": "CRITICAL",
+      "category": "SCHEDULE_TEMPORAL_GAP",
+      "message": "Gap of 22660.4m between BATCH-PQC-20261116181458-0011 and BATCH-PQC-20261202115520-0012 exceeded 65m SLA."
+    },
+    {
+      "severity": "CRITICAL",
+      "category": "MISSED_SCHEDULED_RUN",
+      "message": "pqc_worm_logger.py missed scheduled run at 2026-12-02T12:55:20.138840+00:00 by 25835.6m (max gap 65m)."
+    },
+    {
+      "severity": "HIGH",
+      "category": "WORM_WRITE_FAILURE",
+      "message": "Batch BATCH-PQC-20260920035532-0002 failed: S3 ObjectLockPutObjectFailed: Bucket compliance lock policy rejection"
+    },
+    {
+      "severity": "HIGH",
+      "category": "WORM_WRITE_FAILURE",
+      "message": "Batch BATCH-PQC-20261014194547-0007 failed: AWS S3 Object Lock 403 Access Denied"
+    }
+  ],
+  "verification_log_path": "/app/applet/var/log/pqc_worm_verification.log",
+  "forensic_seal": {
+    "sha3_384_hash": "097cf366292aa52000beaad278061f303e6d44f2a8ef5c002bfec8a177604ede42d1d5f82ff272a7d71eec9dfb96d638",
+    "signature_fips_204": "mldsa87_097cf366292aa52000beaad278061f303e6d44f2a8ef5c002bfec8a177604ede",
+    "pqc_standard": "NIST FIPS 204 (ML-DSA-87) + SHA3-384"
+  }
+}

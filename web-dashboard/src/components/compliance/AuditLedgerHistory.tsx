@@ -11,6 +11,8 @@ import {
   Filter,
   Copy,
   Check,
+  Download,
+  RotateCcw,
 } from 'lucide-react';
 import { useToast } from '../ui/Toast';
 
@@ -107,6 +109,8 @@ export const AuditLedgerHistory: React.FC = () => {
   const { showToast } = useToast();
   const [searchQuery, setSearchQuery] = useState('');
   const [eventFilter, setEventFilter] = useState<string>('ALL');
+  const [severityFilter, setSeverityFilter] = useState<string>('ALL');
+  const [primitiveFilter, setPrimitiveFilter] = useState<string>('ALL');
   const [pageSize, setPageSize] = useState<number>(6);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [selectedEvent, setSelectedEvent] = useState<MerkleAuditEvent>(MERKLE_AUDIT_EVENTS[0]);
@@ -116,6 +120,8 @@ export const AuditLedgerHistory: React.FC = () => {
     const q = searchQuery.trim().toLowerCase();
     return MERKLE_AUDIT_EVENTS.filter((evt) => {
       const matchesType = eventFilter === 'ALL' || evt.eventType === eventFilter;
+      const matchesSeverity = severityFilter === 'ALL' || evt.severity === severityFilter;
+      const matchesPrimitive = primitiveFilter === 'ALL' || evt.pqcPrimitive.includes(primitiveFilter);
       const matchesSearch =
         !q ||
         evt.id.toLowerCase().includes(q) ||
@@ -123,9 +129,31 @@ export const AuditLedgerHistory: React.FC = () => {
         evt.actor.toLowerCase().includes(q) ||
         evt.blockHash.toLowerCase().includes(q) ||
         evt.pqcPrimitive.toLowerCase().includes(q);
-      return matchesType && matchesSearch;
+      return matchesType && matchesSeverity && matchesPrimitive && matchesSearch;
     });
-  }, [searchQuery, eventFilter]);
+  }, [searchQuery, eventFilter, severityFilter, primitiveFilter]);
+
+  const handleExportCsv = () => {
+    const headers = ['ID', 'BlockHeight', 'TimestampUTC', 'EventType', 'Severity', 'Actor', 'PQCPrimitive', 'BlockHash', 'Summary'];
+    const escapeCsv = (val: string | number) => `"${String(val).replace(/"/g, '""')}"`;
+    const rows = filteredEvents.map((e) =>
+      [e.id, e.blockHeight, e.timestampUtc, e.eventType, e.severity, e.actor, e.pqcPrimitive, e.blockHash, e.summary]
+        .map(escapeCsv)
+        .join(',')
+    );
+    const csv = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `merkle-dag-audit-ledger-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`Exported ${filteredEvents.length} filtered ledger entries to CSV.`, {
+      title: 'Ledger CSV Exported',
+      variant: 'SUCCESS',
+    });
+  };
 
   const totalPages = Math.max(1, Math.ceil(filteredEvents.length / pageSize));
   const safePage = Math.min(currentPage, totalPages);
@@ -196,6 +224,56 @@ export const AuditLedgerHistory: React.FC = () => {
               <option value="ZKP_ATTESTATION">ZKP ATTESTATION</option>
               <option value="KEY_ROTATION">KEY ROTATION</option>
             </select>
+            <select
+              value={severityFilter}
+              onChange={(e) => {
+                setSeverityFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              aria-label="Filter ledger by severity"
+              className="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-cyan-500"
+            >
+              <option value="ALL">ALL SEV</option>
+              <option value="CRITICAL">CRITICAL</option>
+              <option value="WARNING">WARNING</option>
+              <option value="INFO">INFO</option>
+            </select>
+            <select
+              value={primitiveFilter}
+              onChange={(e) => {
+                setPrimitiveFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              aria-label="Filter ledger by PQC standard"
+              className="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-cyan-500"
+            >
+              <option value="ALL">ALL FIPS</option>
+              <option value="FIPS 203">FIPS 203</option>
+              <option value="FIPS 204">FIPS 204</option>
+              <option value="FIPS 205">FIPS 205</option>
+            </select>
+            {(searchQuery || eventFilter !== 'ALL' || severityFilter !== 'ALL' || primitiveFilter !== 'ALL') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setEventFilter('ALL');
+                  setSeverityFilter('ALL');
+                  setPrimitiveFilter('ALL');
+                  setCurrentPage(1);
+                }}
+                className="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-amber-300 flex items-center gap-1"
+              >
+                <RotateCcw className="w-3 h-3" /> Reset
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="px-2.5 py-1.5 rounded-lg bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-700 text-emerald-300 font-bold flex items-center gap-1"
+            >
+              <Download className="w-3 h-3" /> CSV
+            </button>
           </div>
         </div>
       </div>

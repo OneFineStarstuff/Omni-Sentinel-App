@@ -1,5 +1,65 @@
 [
   {
+    "alert_id": "ALT-TEE_TP-20261218084827-486",
+    "timestamp": "2026-12-18T08:48:27.912383+00:00",
+    "severity": "CRITICAL",
+    "alert_type": "TEE_TPM_PCR_MATCH_VIOLATION",
+    "title": "TEE/TPM Attestation Failure: 1/7 Component(s) Failed PCR_MATCH=TRUE (TEE-INTEL-02)",
+    "details": {
+      "required_invariant": "PCR_MATCH=TRUE",
+      "total_components_queried": 7,
+      "passed_components": 6,
+      "failed_components": 1,
+      "attestation_density_pct": 85.71,
+      "violations": [
+        {
+          "timestamp": "2026-12-18T08:48:27.911418+00:00",
+          "node_id": "TEE-INTEL-02",
+          "name": "Gatekeeper Inference Trust Domain (Intel TDX 1.5)",
+          "enclave_type": "INTEL_TDX",
+          "pcr_register": "MRTD / RTMR[0..3]",
+          "pcr_match": "FALSE",
+          "expected_digest": "0x4E2A77C819D003F4A1124E2A77C819D099D1",
+          "observed_digest": "0xDEADBEEF0000BAD09912A83210948123FFFF",
+          "latency_ms": 0.96,
+          "failure_reason": "PCR_MATCH is FALSE / non-TRUE"
+        }
+      ]
+    },
+    "recommended_action": "Quarantine failing enclaves (TEE-INTEL-02), revoke ML-KEM-1024 session handles, halt SMPC weight unsealing, and re-verify TPM 2.0 / SEV-SNP / TDX golden PCR quotes.",
+    "status": "ACTIVE_DISPATCHED",
+    "forensic_proof": {
+      "sha3_384_hash": "c867ac730b73573bd8bbf927fb7335966911cd2e9e57f6d90e6284c739598a9a1fbde5a4de5376f930b4d51b4c957b87",
+      "signature_fips_204": "mldsa87_c867ac730b73573bd8bbf927fb7335966911cd2e9e57f6d90e6284c739598a9a1fbde5a4de5376f930b4d51b4c957b87",
+      "pqc_standard": "NIST FIPS 204 (ML-DSA-87)"
+    },
+    "channel_dispatches": [
+      {
+        "dispatch_id": "DSP-SLACK-707912",
+        "timestamp": "2026-12-18T08:48:27.912511+00:00",
+        "channel_type": "SLACK",
+        "destination": "#omni-sentinel-critical-alerts",
+        "alert_id": "ALT-TEE_TP-20261218084827-486",
+        "alert_type": "TEE_TPM_PCR_MATCH_VIOLATION",
+        "delivery_status": "DELIVERED_SIMULATED_SPOOL",
+        "payload_preview": "<!subteam^S01SECOPS|@secops-watchstanders> *[CRITICAL] TEE/TPM Attestation Failure: 1/7 Component(s) Failed PCR_MATCH=TRUE (TEE-INTEL-02)*"
+      },
+      {
+        "dispatch_id": "DSP-EMAIL-707912",
+        "timestamp": "2026-12-18T08:48:27.912511+00:00",
+        "channel_type": "EMAIL_SMTP",
+        "destination": "secops-watchstander@omni-sentinel.org, ciso-escalation@omni-sentinel.org, supervisory-college-watch@gien.int",
+        "smtp_relay": "smtp.govcloud.omni-sentinel.internal:587",
+        "alert_id": "ALT-TEE_TP-20261218084827-486",
+        "alert_type": "TEE_TPM_PCR_MATCH_VIOLATION",
+        "delivery_status": "DELIVERED_MIME_SIGNED",
+        "subject": "[CRITICAL] Omni-Sentinel Alert: TEE_TPM_PCR_MATCH_VIOLATION (ALT-TEE_TP-20261218084827-486)",
+        "body_preview": "OMNI-SENTINEL COGNITIVE EXECUTION ENVIRONMENT - CRITICAL SECURITY NOTIFICATION\n==============================================================================\nAlert ID:          ALT-TEE_TP-20261218084827-486\nTimestamp (UTC):   2026-12-18T08:..."
+      }
+    ],
+    "dag_block_hash": "28de69badd8566f17d8019c566112c3bb8e6f4394992221c2e975ea24e4e120328949a625612caebf4b909fec380ff4e"
+  },
+  {
     "alert_id": "ALT-STREAM-20261206121853-248",
     "timestamp": "2026-12-06T12:18:53.776341+00:00",
     "severity": "CRITICAL",

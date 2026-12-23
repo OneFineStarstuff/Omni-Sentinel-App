@@ -1,5 +1,17 @@
 [
   {
+    "timestamp": "2026-12-18T08:48:27.911418+00:00",
+    "node_id": "TEE-INTEL-02",
+    "name": "Gatekeeper Inference Trust Domain (Intel TDX 1.5)",
+    "enclave_type": "INTEL_TDX",
+    "pcr_register": "MRTD / RTMR[0..3]",
+    "pcr_match": "FALSE",
+    "expected_digest": "0x4E2A77C819D003F4A1124E2A77C819D099D1",
+    "observed_digest": "0xDEADBEEF0000BAD09912A83210948123FFFF",
+    "latency_ms": 0.96,
+    "failure_reason": "PCR_MATCH is FALSE / non-TRUE"
+  },
+  {
     "timestamp": "2026-11-17T11:09:19.964014+00:00",
     "node_id": "TEE-INTEL-02",
     "name": "Gatekeeper Inference Trust Domain (Intel TDX 1.5)",
