@@ -112,6 +112,56 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "WebhookAuditLog": {
+      "title": "WebhookAuditLog",
+      "description": "Immutable per-user audit trail record for webhook test deliveries, batch Slack/PagerDuty dispatches, and HMAC verification attempts.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "deliveryId": { "type": "string" },
+        "entryType": {
+          "type": "string",
+          "enum": ["DELIVERY", "BATCH_DELIVERY", "HMAC_VERIFICATION", "REPLAY_TEST"]
+        },
+        "destinationKind": {
+          "type": "string",
+          "enum": ["SLACK", "PAGERDUTY", "GENERIC", "LOCAL_HMAC"]
+        },
+        "eventType": { "type": "string" },
+        "deliveryStatus": { "type": "string" },
+        "httpStatus": { "type": "integer" },
+        "hmacVerified": { "type": "boolean" },
+        "hmacMode": { "type": "string" },
+        "hmacSignaturePrefix": { "type": "string" },
+        "sha256BodyHash": { "type": "string" },
+        "sha3384ProofHash": { "type": "string" },
+        "signatureFips204": { "type": "string" },
+        "nonce": { "type": "string" },
+        "latencyMs": { "type": "number" },
+        "requestPayloadJson": { "type": "string" },
+        "redactedHeadersJson": { "type": "string" },
+        "timestampUtc": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "deliveryId",
+        "entryType",
+        "destinationKind",
+        "eventType",
+        "deliveryStatus",
+        "httpStatus",
+        "hmacVerified",
+        "hmacMode",
+        "hmacSignaturePrefix",
+        "nonce",
+        "latencyMs",
+        "requestPayloadJson",
+        "redactedHeadersJson",
+        "timestampUtc",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -126,6 +176,12 @@
         "$ref": "#/entities/PQCRemediationTask"
       },
       "description": "Per-user isolated PQC audit failure remediation tasks managed inside AuditActionWorkflow."
+    },
+    "/users/{userId}/webhook_audit_logs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/WebhookAuditLog"
+      },
+      "description": "Per-user isolated immutable audit log of webhook delivery attempts, HMAC verification checks, redacted headers, and payloads."
     }
   }
 }

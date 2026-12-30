@@ -291,6 +291,50 @@ class ThresholdAlertManagerService {
 
     return breaches;
   }
+
+  /**
+   * Evaluate TEE/TPM enclave attestation quotes and immediately notify on PCR_MATCH=FALSE.
+   */
+  public evaluateEnclaveAttestation(
+    enclaves: Array<{ node_id: string; enclave_type?: string; pcr_match: string }>,
+    recordAlerts = true
+  ): AlertHistoryRecord[] {
+    const failed = enclaves.filter(
+      (node) => String(node.pcr_match).trim().toUpperCase() !== 'TRUE'
+    );
+    if (failed.length === 0) return [];
+
+    const nowIso = new Date().toISOString();
+    const created: AlertHistoryRecord[] = failed.map((node) => {
+      const msg = `CRITICAL: Hardware attestation returned PCR_MATCH=${node.pcr_match} on ${node.node_id} (${node.enclave_type ?? 'TEE/TPM'}). Cordon enclave and rotate ML-KEM-1024 keys.`;
+      return {
+        id: `ALT-PCR-${node.node_id}-${Date.now()}`,
+        timestamp: nowIso,
+        metricKey: 'pcr_match',
+        severity: 'CRITICAL',
+        observedValue: 0,
+        thresholdValue: 1,
+        channels: ['SLACK', 'EMAIL', 'TOAST'],
+        message: msg,
+      };
+    });
+
+    if (recordAlerts) {
+      this.alertHistory = [...created, ...this.alertHistory].slice(0, 100);
+      this.saveHistory();
+    }
+
+    if (this.toastNotifier) {
+      created.forEach((entry) => {
+        this.toastNotifier?.(entry.message, {
+          title: 'CRITICAL: TEE/TPM PCR_MATCH=FALSE',
+          variant: 'ERROR',
+        });
+      });
+    }
+
+    return created;
+  }
 }
 
 export const thresholdAlertManager = new ThresholdAlertManagerService();

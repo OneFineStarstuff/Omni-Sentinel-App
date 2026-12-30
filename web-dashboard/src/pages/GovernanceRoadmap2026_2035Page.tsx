@@ -14,6 +14,7 @@ import { StatusBadge } from '../components/ui/StatusBadge';
 import { usePersistentState } from '../hooks/usePersistentState';
 import { OmniSentinelRoadmapTimeline } from '../components/governance/OmniSentinelRoadmapTimeline';
 import { ZKPContainmentRoadmapComponent } from '../components/governance/ZKPContainmentRoadmapComponent';
+import { EnterpriseRoadmapVisualizer } from '../components/governance/EnterpriseRoadmapVisualizer';
 import { useToast } from '../components/ui/Toast';
 
 interface ArchitectureUpdateItem {
@@ -302,6 +303,9 @@ export const GovernanceRoadmap2026_2035Page: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Interactive 2026–2035 Enterprise Roadmap Visualizer (ZKP + WORM Audit Milestones) */}
+      <EnterpriseRoadmapVisualizer />
 
       {/* Reference Architecture Updates + ZKP Compliance Tasks Split */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 text-xs">

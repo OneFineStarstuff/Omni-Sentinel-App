@@ -43,9 +43,12 @@ jobs:
         run: |
           python3 pqc_worm_logger.py --commit-batch
           python3 pqc_worm_logger_monitor.py --check-once --max-delay 30
+          python3 verify_pqc_worm_and_tee.py --alert-on-failure
 
-      - name: 4. Continuous Telemetry & Endpoint Watchdog Pass
-        run: python3 sentinel_continuous_telemetry_watcher.py --once
+      - name: 4. Continuous Telemetry & Endpoint G-SRI Watchdog Pass
+        run: |
+          python3 sentinel_continuous_telemetry_watcher.py --once
+          python3 sentinel_endpoint_gsri_monitor.py --once --offline-cache
 
       - name: 5. Governance Cockpit Typecheck & Production Build (DORA Art. 25)
         run: |
@@ -69,4 +72,6 @@ jobs:
             vardata/ci_eu_trust_report.json
             vardata/tee_tpm_attestation_health_report.json
             vardata/pqc_worm_batches.json
+            vardata/pqc_worm_schedule_verification_report.json
+            vardata/sentinel_endpoint_gsri_report.json
             vardata/continuous_telemetry_summary.json

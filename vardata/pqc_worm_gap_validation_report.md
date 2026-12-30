@@ -1,5 +1,5 @@
 # PQC WORM Logger Execution, Schedule & Gap Validation Report
-- **Validated (UTC):** `2026-12-20T11:30:56.181481+00:00`
+- **Validated (UTC):** `2026-12-24T11:05:16.163959+00:00`
 - **Target Bucket:** `s3://omni-sentinel-pqc-worm-audit`
 - **Overall Status:** `GAPS_DETECTED` (Gapless Verified: `False`)
 - **Batches Committed / Total:** `10 / 12` (`2` failed)
@@ -16,8 +16,8 @@
 - **[CRITICAL] SCHEDULE_TEMPORAL_GAP**: Gap of 2875.0m between BATCH-PQC-20261109101225-0009 and BATCH-PQC-20261111100725-0010 exceeded 65m SLA.
 - **[CRITICAL] SCHEDULE_TEMPORAL_GAP**: Gap of 7687.6m between BATCH-PQC-20261111100725-0010 and BATCH-PQC-20261116181458-0011 exceeded 65m SLA.
 - **[CRITICAL] SCHEDULE_TEMPORAL_GAP**: Gap of 22660.4m between BATCH-PQC-20261116181458-0011 and BATCH-PQC-20261202115520-0012 exceeded 65m SLA.
-- **[CRITICAL] MISSED_SCHEDULED_RUN**: pqc_worm_logger.py missed scheduled run at 2026-12-02T12:55:20.138840+00:00 by 25835.6m (max gap 65m).
+- **[CRITICAL] MISSED_SCHEDULED_RUN**: pqc_worm_logger.py missed scheduled run at 2026-12-02T12:55:20.138840+00:00 by 31569.93m (max gap 65m).
 
 ## Forensic Seal
-- `SHA3-384`: `2577d57438845972085f61b1286b4cc66db05484e2cf5ba1f235ed292953b63eb38b9dd4c79ac50aa10b27e5b08b6eeb`
-- `ML-DSA-87`: `mldsa87_2577d57438845972085f61b1286b4cc66db05484e2cf5ba1...`
+- `SHA3-384`: `e73a3b62604d9cecfd7104dc27e4d4b0af3c668097e6ecb40367149d463abe53dad5fcc49b3e744e848d835eaec29dae`
+- `ML-DSA-87`: `mldsa87_e73a3b62604d9cecfd7104dc27e4d4b0af3c668097e6ecb4...`

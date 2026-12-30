@@ -135,3 +135,79 @@ test("Shadow update / ghost field injection is rejected", async () => {
     })
   );
 });
+
+function buildValidWebhookLog(userId = ALICE_UID) {
+  const now = new Date(Date.now() - 1000);
+  return {
+    userId,
+    deliveryId: "WH-TEST-001",
+    entryType: "DELIVERY",
+    destinationKind: "SLACK",
+    eventType: "G_SRI_THRESHOLD_EXCEEDED",
+    deliveryStatus: "SPOOLED_OFFLINE",
+    httpStatus: 0,
+    hmacVerified: true,
+    hmacMode: "KEYED_HMAC_SHA256",
+    hmacSignaturePrefix: "sha256=abcdef0123456789",
+    sha256BodyHash: "a".repeat(64),
+    sha3384ProofHash: "b".repeat(96),
+    signatureFips204: "mldsa87_testseal",
+    nonce: "nonce-12345678",
+    latencyMs: 14.5,
+    requestPayloadJson: JSON.stringify({ event: "test", g_sri: 0.72 }),
+    redactedHeadersJson: JSON.stringify({ "Content-Type": "application/json" }),
+    timestampUtc: now.toISOString(),
+    createdAt: now,
+  };
+}
+
+test("Webhook audit logs: owner can create/read/list, updates are denied for immutability", async () => {
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const ref = aliceDb
+    .collection("users")
+    .doc(ALICE_UID)
+    .collection("webhook_audit_logs")
+    .doc("wh_log_1");
+
+  await assertSucceeds(ref.set(buildValidWebhookLog(ALICE_UID)));
+  await assertSucceeds(ref.get());
+  await assertSucceeds(
+    aliceDb
+      .collection("users")
+      .doc(ALICE_UID)
+      .collection("webhook_audit_logs")
+      .where("userId", "==", ALICE_UID)
+      .get()
+  );
+  await assertFails(ref.update({ deliveryStatus: "TAMPERED" }));
+});
+
+test("Webhook audit logs: unauthenticated and cross-user access denied, ghost fields rejected", async () => {
+  const unauthDb = testEnv.unauthenticatedContext().firestore();
+  await assertFails(
+    unauthDb.collection("users").doc(ALICE_UID).collection("webhook_audit_logs").get()
+  );
+
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await context
+      .firestore()
+      .collection("users")
+      .doc(BOB_UID)
+      .collection("webhook_audit_logs")
+      .doc("bob_wh_1")
+      .set(buildValidWebhookLog(BOB_UID));
+  });
+
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  await assertFails(
+    aliceDb.collection("users").doc(BOB_UID).collection("webhook_audit_logs").doc("bob_wh_1").get()
+  );
+  await assertFails(
+    aliceDb
+      .collection("users")
+      .doc(ALICE_UID)
+      .collection("webhook_audit_logs")
+      .doc("wh_ghost")
+      .set({ ...buildValidWebhookLog(ALICE_UID), signingSecret: "should-never-store" })
+  );
+});

@@ -268,3 +268,267 @@ export async function acknowledgeVardataAlert(alertId: string): Promise<{ ok: bo
     body: JSON.stringify({ alertId }),
   });
 }
+
+export interface EndpointProbeResult {
+  endpoint: string;
+  source_mode: string;
+  http_status: number | null;
+  latency_ms: number;
+  reachable: boolean;
+  fallback_reason?: string;
+  metrics: Record<string, number>;
+}
+
+export interface GsriMonitorReport {
+  checked_at_utc: string;
+  monitor: string;
+  endpoints_polled: EndpointProbeResult[];
+  aggregated_metrics: Record<string, number>;
+  proactive_evaluation: {
+    g_sri: number;
+    status: string;
+    escalation: string;
+    warning_triggered: boolean;
+    thresholds: {
+      approach_warn: number;
+      warn: number;
+      approach_crit: number;
+      crit: number;
+      approach_ratio: number;
+    };
+    slope_per_poll: number;
+    estimated_time_to_critical_min: number | null;
+    recommended_actions: string[];
+  };
+  dispatch_action?: Record<string, unknown> | null;
+  signature_fips_204?: string;
+}
+
+export interface SqliteIncidentRecord {
+  incident_id: string;
+  created_at_utc: string;
+  priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' | string;
+  alert_type: string;
+  g_sri: number | null;
+  threshold_limit: number | null;
+  tee_node_id: string | null;
+  pcr_match: string | null;
+  deviation_summary: string;
+  webhook_url: string;
+  webhook_status: string;
+  acknowledged: boolean;
+}
+
+export interface WebhookDeliveryReceipt {
+  delivery_id: string;
+  incident_id: string;
+  dispatched_at_utc: string;
+  endpoint_url: string;
+  http_status: number | null;
+  delivery_status: string;
+  hmac_signature: string;
+  attempt_count: number;
+  error_detail: string | null;
+}
+
+export interface GsriMonitorResponse {
+  apiVersion?: string;
+  generatedAtUtc?: string;
+  report: GsriMonitorReport;
+  incidents: SqliteIncidentRecord[];
+  webhookDeliveries: WebhookDeliveryReceipt[];
+}
+
+export interface UnifiedWormTeeVerificationReport {
+  verified_at_utc: string;
+  verifier: string;
+  max_gap_minutes: number;
+  overall_status: string;
+  compliant: boolean;
+  worm_audit: {
+    target_s3_bucket: string;
+    overall_status: string;
+    gapless_verified: boolean;
+    s3_object_lock_compliant: boolean;
+    merkle_dag_chain_intact: boolean;
+    total_batches: number;
+    committed_locked_batches: number;
+    failed_batches: number;
+    sequence_or_schedule_gaps: number;
+    minutes_since_last_execution: number | null;
+    schedule_overdue_minutes: number | null;
+    last_execution: string | null;
+    next_scheduled_run: string | null;
+  };
+  tee_tpm_attestation: {
+    pcr_match_status: string;
+    all_pcr_match_true: boolean;
+    total_nodes: number;
+    verified_count: number;
+    violated_count: number;
+    attestation_density_pct: number;
+  };
+  discrepancies: Array<{
+    severity: string;
+    category: string;
+    message: string;
+  }>;
+  incident_alert?: {
+    incident_id?: string;
+    priority?: string;
+    webhook_delivery?: Record<string, unknown>;
+  };
+  forensic_seal?: {
+    sha3_384_hash: string;
+    signature_fips_204: string;
+    pqc_standard: string;
+  };
+}
+
+export interface ScheduleVerificationResponse {
+  apiVersion?: string;
+  generatedAtUtc?: string;
+  verification: UnifiedWormTeeVerificationReport;
+}
+
+export async function fetchGsriMonitorStatus(): Promise<GsriMonitorResponse> {
+  return fetchJsonWithTimeout<GsriMonitorResponse>('/api/vardata/gsri-monitor');
+}
+
+export async function fetchScheduleVerification(): Promise<ScheduleVerificationResponse> {
+  return fetchJsonWithTimeout<ScheduleVerificationResponse>('/api/vardata/schedule-verification');
+}
+
+export async function triggerGsriMonitorEvaluation(params?: {
+  gsriOverride?: number;
+  dispatchAlerts?: boolean;
+}): Promise<GsriMonitorResponse & { ok: boolean; executedAtUtc: string }> {
+  return fetchJsonWithTimeout('/api/vardata/monitor/evaluate', {
+    method: 'POST',
+    body: JSON.stringify(params ?? { dispatchAlerts: true }),
+  });
+}
+
+export async function triggerUnifiedWormTeeVerification(params?: {
+  maxGapMinutes?: number;
+  alertOnFailure?: boolean;
+}): Promise<ScheduleVerificationResponse & { ok: boolean; executedAtUtc: string }> {
+  return fetchJsonWithTimeout('/api/vardata/monitor/verify-worm-tee', {
+    method: 'POST',
+    body: JSON.stringify(params ?? { maxGapMinutes: 65, alertOnFailure: true }),
+  });
+}
+
+export interface WebhookTestDeliveryResponse {
+  ok: boolean;
+  destination_kind?: 'GENERIC' | 'SLACK' | 'PAGERDUTY' | string;
+  destination_label?: string;
+  test_event_id: string;
+  event_type: 'G_SRI_THRESHOLD_EXCEEDED' | 'TEE_PCR_MATCH_FALSE' | string;
+  timestamp_utc: string;
+  unix_timestamp?: number;
+  nonce: string;
+  latency_ms: number;
+  delivery_id: string;
+  delivery_status: string;
+  endpoint_url: string;
+  http_status: number | null;
+  error_detail: string | null;
+  request_headers?: Record<string, string>;
+  hmac_signature: string;
+  sha256_body_hash?: string;
+  sha3_384_proof_hash?: string;
+  signature_fips_204?: string;
+  server_secret_configured: boolean;
+  canonical_payload_json: string;
+  payload: Record<string, unknown>;
+}
+
+export interface WebhookBatchDestination {
+  kind: 'GENERIC' | 'SLACK' | 'PAGERDUTY';
+  label: string;
+  url?: string;
+}
+
+export interface WebhookBatchTestResponse {
+  ok: boolean;
+  executed_at_utc: string;
+  event_type: string;
+  total_destinations: number;
+  delivered_count: number;
+  spooled_count: number;
+  blocked_count: number;
+  results: WebhookTestDeliveryResponse[];
+}
+
+export interface WebhookHmacVerifyResponse {
+  verified: boolean;
+  status: 'SIGNATURE_VALID' | 'SIGNATURE_MISMATCH' | string;
+  mode: string;
+  server_secret_configured: boolean;
+  expected_prefix: string;
+  provided_prefix: string;
+  checked_at_utc: string;
+}
+
+export interface WebhookReplayTestResponse {
+  accepted: boolean;
+  status:
+    | 'ACCEPTED_FIRST_SEEN'
+    | 'REJECTED_REPLAY_DETECTED'
+    | 'REJECTED_TIMESTAMP_EXPIRED'
+    | 'REJECTED_MISSING_NONCE'
+    | 'REJECTED_INVALID_TIMESTAMP'
+    | string;
+  reason: string;
+  nonce?: string;
+  event_id?: string;
+  skew_seconds?: number;
+  max_skew_seconds?: number;
+  checked_at_utc: string;
+}
+
+export async function sendAdminWebhookTestDelivery(params: {
+  eventType: 'G_SRI_THRESHOLD_EXCEEDED' | 'TEE_PCR_MATCH_FALSE';
+  webhookUrl?: string;
+  destinationKind?: 'GENERIC' | 'SLACK' | 'PAGERDUTY';
+  customPayload?: Record<string, unknown>;
+}): Promise<WebhookTestDeliveryResponse> {
+  return fetchJsonWithTimeout<WebhookTestDeliveryResponse>('/api/vardata/webhook/test-delivery', {
+    method: 'POST',
+    body: JSON.stringify(params),
+  });
+}
+
+export async function sendAdminWebhookBatchTest(params: {
+  eventType: 'G_SRI_THRESHOLD_EXCEEDED' | 'TEE_PCR_MATCH_FALSE';
+  destinations: WebhookBatchDestination[];
+  customPayload?: Record<string, unknown>;
+}): Promise<WebhookBatchTestResponse> {
+  return fetchJsonWithTimeout<WebhookBatchTestResponse>('/api/vardata/webhook/batch-test', {
+    method: 'POST',
+    body: JSON.stringify(params),
+  });
+}
+
+export async function verifyAdminWebhookHmac(params: {
+  rawPayload: string;
+  signature: string;
+}): Promise<WebhookHmacVerifyResponse> {
+  return fetchJsonWithTimeout<WebhookHmacVerifyResponse>('/api/vardata/webhook/verify-hmac', {
+    method: 'POST',
+    body: JSON.stringify(params),
+  });
+}
+
+export async function runAdminWebhookReplayTest(params: {
+  eventId: string;
+  nonce: string;
+  eventTimestampUtc: string;
+  maxSkewSeconds?: number;
+}): Promise<WebhookReplayTestResponse> {
+  return fetchJsonWithTimeout<WebhookReplayTestResponse>('/api/vardata/webhook/test-replay', {
+    method: 'POST',
+    body: JSON.stringify(params),
+  });
+}

@@ -26,7 +26,13 @@ import urllib.request
 from email.message import EmailMessage
 from datetime import datetime, timezone
 
-VAR_DIR = "/app/applet/vardata"
+APP_ROOT = os.path.dirname(os.path.abspath(__file__))
+if APP_ROOT not in sys.path:
+    sys.path.insert(0, APP_ROOT)
+
+import omni_sentinel_alert_module as alert_mod
+
+VAR_DIR = os.path.join(APP_ROOT, "vardata")
 os.makedirs(VAR_DIR, exist_ok=True)
 
 ALERT_HISTORY_JSON = os.path.join(VAR_DIR, "gsri_alert_history.json")
@@ -94,6 +100,9 @@ def dispatch_slack(alert_record: dict) -> str:
         f"> *PQC Seal:* `{alert_record['pqc_signature']}`"
     )
     if webhook_url.startswith("https://hooks.slack.com/"):
+        is_safe, reason = alert_mod.validate_webhook_url(webhook_url)
+        if not is_safe:
+            return f"SLACK_BLOCKED_UNSAFE_URL ({reason})"
         try:
             req = urllib.request.Request(
                 webhook_url,
@@ -137,11 +146,19 @@ def dispatch_email(alert_record: dict) -> str:
 def dispatch_secure_admin_webhook(alert_record: dict) -> str:
     """Dispatch HMAC-SHA256 signed payload over HTTPS TLS 1.2+ to administrative endpoint."""
     admin_url = os.getenv("OMNI_SENTINEL_ADMIN_WEBHOOK", "")
-    secret = os.getenv("OMNI_SENTINEL_WEBHOOK_SECRET", "omni-sentinel-ephemeral-hmac-key").encode("utf-8")
+    secret_str = os.getenv("OMNI_SENTINEL_WEBHOOK_SECRET", "")
     body_bytes = json.dumps(alert_record, sort_keys=True).encode("utf-8")
-    sig_hex = hmac.new(secret, body_bytes, hashlib.sha256).hexdigest()
+    if secret_str:
+        sig_hex = hmac.new(secret_str.encode("utf-8"), body_bytes, hashlib.sha256).hexdigest()
+        sig_label = f"sha256={sig_hex}"
+    else:
+        sig_hex = hashlib.sha256(body_bytes).hexdigest()
+        sig_label = f"sha256-unsigned={sig_hex}"
 
     if admin_url.startswith("https://"):
+        is_safe, reason = alert_mod.validate_webhook_url(admin_url)
+        if not is_safe:
+            return f"ADMIN_WEBHOOK_BLOCKED_UNSAFE_URL ({reason})"
         try:
             tls_context = ssl.create_default_context()
             req = urllib.request.Request(
@@ -149,7 +166,7 @@ def dispatch_secure_admin_webhook(alert_record: dict) -> str:
                 data=body_bytes,
                 headers={
                     "Content-Type": "application/json",
-                    "X-Sentinel-Signature-256": f"sha256={sig_hex}",
+                    "X-Sentinel-Signature-256": sig_label,
                     "X-Sentinel-PQC-Seal": alert_record["pqc_signature"],
                 },
                 method="POST",
@@ -158,7 +175,7 @@ def dispatch_secure_admin_webhook(alert_record: dict) -> str:
                 return f"ADMIN_HTTPS_SENT_{resp.status}"
         except Exception as exc:
             return f"ADMIN_WEBHOOK_FALLBACK ({exc})"
-    return f"ADMIN_HTTPS_HMAC_DRYRUN (sha256={sig_hex[:16]}...)"
+    return f"ADMIN_HTTPS_HMAC_DRYRUN ({sig_label[:28]}...)"
 
 
 def generate_gsri_severity_report(snapshot: dict, projected_6h: float, triggered: list) -> dict:
@@ -250,8 +267,25 @@ def log_alert(source: str, severity: str, observed: float, threshold: float, z_s
     history.insert(0, record)
     save_json(ALERT_HISTORY_JSON, history[:200])
 
-    with open(ALERT_TEXT_LOG, "a") as lf:
+    with open(ALERT_TEXT_LOG, "a", encoding="utf-8") as lf:
         lf.write(f"[{now_iso}] [{severity}] {alert_id} | {source} | {message} | Sig={record['pqc_signature']}\n")
+
+    if severity in ("CRITICAL", "HIGH", "WARNING"):
+        try:
+            alert_mod.log_high_priority_incident(
+                alert_type=f"GSRI_MONITOR_{source.upper()}",
+                priority="CRITICAL" if severity == "CRITICAL" else "HIGH",
+                deviation_summary=message,
+                remediation_actions=[
+                    "Inspect Sentinel G-SRI & Endpoint Telemetry dashboard immediately.",
+                    "Confirm webhook alert delivery receipts in vardata/webhook_spool.jsonl.",
+                ],
+                g_sri=observed if source == "g_sri" else None,
+                threshold_limit=threshold,
+                dispatch_webhook=False,
+            )
+        except Exception:
+            pass
     return record
 
 
@@ -346,6 +380,16 @@ def evaluate_telemetry_and_endpoints(override_gsri=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Real-Time G-SRI & Sentinel Endpoint Monitor")
     parser.add_argument("--check", action="store_true", help="Run evaluation pass and dispatch alerts")
+    parser.add_argument("--watch", action="store_true", help="Continuously monitor G-SRI and internal endpoints")
+    parser.add_argument("--interval", type=int, default=30, help="Polling interval in seconds for --watch mode (default: 30)")
     parser.add_argument("--gsri", type=float, default=None, help="Override observed G-SRI for simulation")
     args = parser.parse_args()
-    evaluate_telemetry_and_endpoints(override_gsri=args.gsri)
+    if args.watch:
+        try:
+            while True:
+                evaluate_telemetry_and_endpoints(override_gsri=args.gsri)
+                time.sleep(max(5, args.interval))
+        except KeyboardInterrupt:
+            sys.exit(0)
+    else:
+        evaluate_telemetry_and_endpoints(override_gsri=args.gsri)

@@ -98,5 +98,56 @@ service cloud.firestore {
 
       allow delete: if isOwner(userId) && isValidId(userId) && isValidId(taskId);
     }
+
+    function isValidWebhookAuditLog(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             data.deliveryId is string && data.deliveryId.size() >= 1 && data.deliveryId.size() <= 128 &&
+             data.entryType is string && data.entryType in ['DELIVERY', 'BATCH_DELIVERY', 'HMAC_VERIFICATION', 'REPLAY_TEST'] &&
+             data.destinationKind is string && data.destinationKind in ['SLACK', 'PAGERDUTY', 'GENERIC', 'LOCAL_HMAC'] &&
+             data.eventType is string && data.eventType.size() >= 1 && data.eventType.size() <= 120 &&
+             data.deliveryStatus is string && data.deliveryStatus.size() >= 1 && data.deliveryStatus.size() <= 80 &&
+             data.httpStatus is int && data.httpStatus >= 0 && data.httpStatus <= 599 &&
+             data.hmacVerified is bool &&
+             data.hmacMode is string && data.hmacMode.size() >= 1 && data.hmacMode.size() <= 64 &&
+             data.hmacSignaturePrefix is string && data.hmacSignaturePrefix.size() >= 1 && data.hmacSignaturePrefix.size() <= 128 &&
+             (!('sha256BodyHash' in data) || (data.sha256BodyHash is string && data.sha256BodyHash.size() <= 128)) &&
+             (!('sha3384ProofHash' in data) || (data.sha3384ProofHash is string && data.sha3384ProofHash.size() <= 128)) &&
+             (!('signatureFips204' in data) || (data.signatureFips204 is string && data.signatureFips204.size() <= 160)) &&
+             data.nonce is string && data.nonce.size() >= 1 && data.nonce.size() <= 128 &&
+             (data.latencyMs is int || data.latencyMs is float) && data.latencyMs >= 0 && data.latencyMs <= 120000 &&
+             data.requestPayloadJson is string && data.requestPayloadJson.size() <= 65536 &&
+             data.redactedHeadersJson is string && data.redactedHeadersJson.size() <= 8192 &&
+             data.timestampUtc is string && data.timestampUtc.size() >= 8 && data.timestampUtc.size() <= 64 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId}/webhook_audit_logs/{logId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(logId);
+      allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidId(logId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'deliveryId', 'entryType', 'destinationKind', 'eventType',
+                         'deliveryStatus', 'httpStatus', 'hmacVerified', 'hmacMode',
+                         'hmacSignaturePrefix', 'nonce', 'latencyMs', 'requestPayloadJson',
+                         'redactedHeadersJson', 'timestampUtc', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'deliveryId', 'entryType', 'destinationKind', 'eventType',
+                         'deliveryStatus', 'httpStatus', 'hmacVerified', 'hmacMode',
+                         'hmacSignaturePrefix', 'sha256BodyHash', 'sha3384ProofHash',
+                         'signatureFips204', 'nonce', 'latencyMs', 'requestPayloadJson',
+                         'redactedHeadersJson', 'timestampUtc', 'createdAt'
+                       ]) &&
+                       isValidWebhookAuditLog(incoming());
+
+      // Immutable audit log entries: deny edits after creation
+      allow update: if false;
+
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(logId);
+    }
   }
 }

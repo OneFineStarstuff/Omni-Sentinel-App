@@ -1,6 +1,15 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { GIEN_RISK_INDICES, AUTONOMOUS_SUPERVISORY_AGENTS } from '../data/gienDossierData';
 import { telemetry as baselineTelemetry } from '../data/mockData';
+import { pollOmniSentinelEndpoints } from '../services/omniSentinelEndpointClient';
+
+export type TelemetrySourceMode = 'MOCK' | 'LIVE';
+export type LiveBackendStatus =
+  | 'SIMULATED'
+  | 'CONNECTING'
+  | 'LIVE_API'
+  | 'DAEMON_SNAPSHOT'
+  | 'FALLBACK_MOCK';
 
 export type StakeholderRole =
   | 'Regulator / Supervisory Authority'
@@ -91,6 +100,12 @@ export interface GovernanceContextValue {
   dailyDossier: DailyExecutiveDossierSummary;
   isFetchingDossier: boolean;
   fetchDailyExecutiveDossier: () => Promise<DailyExecutiveDossierSummary>;
+  telemetrySourceMode: TelemetrySourceMode;
+  setTelemetrySourceMode: (mode: TelemetrySourceMode) => void;
+  liveBackendStatus: LiveBackendStatus;
+  telemetryFallbackReason: string | null;
+  lastTelemetryCheckUtc: string | null;
+  refreshTelemetryHealth: () => Promise<void>;
 }
 
 export const STAKEHOLDER_ROLES: StakeholderRole[] = [
@@ -250,6 +265,67 @@ export const GovernanceProvider = ({ children }: { children: ReactNode }) => {
     buildDefaultDailyDossier('2026-12-07 09:00 UTC → 2026-12-08 09:00 UTC')
   );
   const [isFetchingDossier, setIsFetchingDossier] = useState(false);
+  const [telemetrySourceMode, setTelemetrySourceModeState] = useState<TelemetrySourceMode>(() => {
+    if (typeof localStorage === 'undefined') return 'MOCK';
+    return localStorage.getItem('omni_sentinel_telemetry_mode') === 'LIVE' ? 'LIVE' : 'MOCK';
+  });
+  const [liveBackendStatus, setLiveBackendStatus] = useState<LiveBackendStatus>('SIMULATED');
+  const [telemetryFallbackReason, setTelemetryFallbackReason] = useState<string | null>(null);
+  const [lastTelemetryCheckUtc, setLastTelemetryCheckUtc] = useState<string | null>(null);
+
+  const setTelemetrySourceMode = useCallback((mode: TelemetrySourceMode) => {
+    setTelemetrySourceModeState(mode);
+    if (typeof localStorage !== 'undefined') {
+      try {
+        localStorage.setItem('omni_sentinel_telemetry_mode', mode);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    if (mode === 'MOCK') {
+      setLiveBackendStatus('SIMULATED');
+      setTelemetryFallbackReason(null);
+    }
+  }, []);
+
+  const refreshTelemetryHealth = useCallback(async () => {
+    if (telemetrySourceMode === 'MOCK') {
+      setLiveBackendStatus('SIMULATED');
+      setTelemetryFallbackReason(null);
+      setLastTelemetryCheckUtc(new Date().toISOString());
+      return;
+    }
+    setLiveBackendStatus('CONNECTING');
+    try {
+      const res = await pollOmniSentinelEndpoints();
+      setLastTelemetryCheckUtc(res.fetchedAtUtc);
+      if (res.mode === 'LIVE_API') {
+        setLiveBackendStatus('LIVE_API');
+        setTelemetryFallbackReason(null);
+      } else if (res.mode === 'DAEMON_SNAPSHOT') {
+        setLiveBackendStatus('DAEMON_SNAPSHOT');
+        setTelemetryFallbackReason('Live API unreachable — reading local vardata snapshot.');
+      } else {
+        setLiveBackendStatus('FALLBACK_MOCK');
+        setTelemetryFallbackReason(
+          `Backend offline (${res.endpointsHealth.telemetryStatus}) — auto-fallback to mock baseline.`
+        );
+      }
+    } catch {
+      setLastTelemetryCheckUtc(new Date().toISOString());
+      setLiveBackendStatus('FALLBACK_MOCK');
+      setTelemetryFallbackReason('Endpoint check failed — auto-fallback to mock baseline.');
+    }
+  }, [telemetrySourceMode]);
+
+  useEffect(() => {
+    void refreshTelemetryHealth();
+    if (telemetrySourceMode !== 'LIVE') return;
+    const id = window.setInterval(() => {
+      void refreshTelemetryHealth();
+    }, 20000);
+    return () => window.clearInterval(id);
+  }, [telemetrySourceMode, refreshTelemetryHealth]);
 
   const fetchDailyExecutiveDossier = useCallback(async () => {
     setIsFetchingDossier(true);
@@ -420,6 +496,12 @@ export const GovernanceProvider = ({ children }: { children: ReactNode }) => {
         dailyDossier,
         isFetchingDossier,
         fetchDailyExecutiveDossier,
+        telemetrySourceMode,
+        setTelemetrySourceMode,
+        liveBackendStatus,
+        telemetryFallbackReason,
+        lastTelemetryCheckUtc,
+        refreshTelemetryHealth,
       }}
     >
       {children}

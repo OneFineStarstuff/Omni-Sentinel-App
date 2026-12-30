@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { Suspense, useState, useEffect, useRef } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 // @ts-ignore
 import RGL from 'react-grid-layout';
@@ -345,7 +345,21 @@ export const Layout = () => {
             </div>
             <main className="flex-1 overflow-y-auto p-6 scroll-smooth">
               <div className="max-w-7xl mx-auto pb-8">
-                <Outlet />
+                <Suspense
+                  fallback={
+                    <div
+                      data-testid="outlet-loading-fallback"
+                      className="min-h-[260px] flex items-center justify-center p-6"
+                    >
+                      <div className="bg-slate-900/90 border border-cyan-900/70 rounded-xl px-5 py-3 flex items-center gap-3 font-mono text-xs text-cyan-300">
+                        <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping shrink-0" />
+                        <span>Loading view...</span>
+                      </div>
+                    </div>
+                  }
+                >
+                  <Outlet />
+                </Suspense>
               </div>
             </main>
           </div>

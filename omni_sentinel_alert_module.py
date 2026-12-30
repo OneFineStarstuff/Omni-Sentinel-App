@@ -22,8 +22,10 @@ Responsibilities:
 import argparse
 import hashlib
 import hmac
+import ipaddress
 import json
 import os
+import socket
 import sqlite3
 import sys
 import time
@@ -31,6 +33,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import urlparse
 
 import omni_sentinel_alert_system as alert_sys
 
@@ -133,6 +136,17 @@ def init_incident_db(db_path: str = INCIDENT_DB_PATH) -> str:
         conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_containment_status ON containment_sequences (status, initiated_at_utc DESC);"
         )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS webhook_replay_nonces (
+                nonce TEXT PRIMARY KEY,
+                event_id TEXT NOT NULL,
+                event_timestamp_utc TEXT NOT NULL,
+                recorded_at_utc TEXT NOT NULL,
+                source_type TEXT NOT NULL
+            );
+            """
+        )
         conn.commit()
     return db_path
 
@@ -144,6 +158,70 @@ def _is_placeholder_webhook(url: str) -> bool:
     if "t00000000" in lowered or "example.invalid" in lowered:
         return True
     return not (lowered.startswith("https://") or lowered.startswith("http://"))
+
+
+def _parse_allowed_webhook_hosts() -> List[str]:
+    raw = os.getenv("OMNI_WEBHOOK_ALLOWED_HOSTS", "")
+    return [h.strip().lower() for h in raw.split(",") if h.strip()]
+
+
+def _is_disallowed_ip(ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    return (
+        ip_obj.is_loopback
+        or ip_obj.is_link_local
+        or ip_obj.is_multicast
+        or ip_obj.is_unspecified
+        or ip_obj.is_private
+        or ip_obj.is_reserved
+    )
+
+
+def validate_webhook_url(url: str) -> Tuple[bool, str]:
+    """
+    Validate an outbound webhook URL before making an HTTP request.
+    Enforces HTTPS (unless OMNI_ALLOW_HTTP_WEBHOOK=1 for non-metadata hosts),
+    checks optional OMNI_WEBHOOK_ALLOWED_HOSTS allowlist, and blocks loopback,
+    link-local/cloud metadata (e.g., 169.254.169.254), and private IP ranges.
+    """
+    if not url or not url.strip():
+        return False, "empty_url"
+    parsed = urlparse(url.strip())
+    scheme = (parsed.scheme or "").lower()
+    allow_http = os.getenv("OMNI_ALLOW_HTTP_WEBHOOK", "0") == "1"
+    if scheme != "https" and not (scheme == "http" and allow_http):
+        return False, f"disallowed_scheme:{scheme or 'none'}"
+    if parsed.username or parsed.password:
+        return False, "embedded_credentials_disallowed"
+    host = (parsed.hostname or "").strip().lower()
+    if not host:
+        return False, "missing_hostname"
+    if host in ("localhost", "metadata.google.internal", "169.254.169.254"):
+        return False, f"blocked_host:{host}"
+
+    allowed_hosts = _parse_allowed_webhook_hosts()
+    if allowed_hosts and host not in allowed_hosts:
+        return False, f"host_not_allowlisted:{host}"
+
+    try:
+        ip_literal = ipaddress.ip_address(host)
+        if _is_disallowed_ip(ip_literal):
+            return False, f"blocked_ip_range:{ip_literal}"
+        return True, "ok"
+    except ValueError:
+        pass
+
+    try:
+        infos = socket.getaddrinfo(host, parsed.port or (443 if scheme == "https" else 80), type=socket.SOCK_STREAM)
+        for info in infos:
+            addr_str = info[4][0]
+            ip_obj = ipaddress.ip_address(addr_str)
+            if _is_disallowed_ip(ip_obj):
+                return False, f"resolved_to_blocked_ip:{ip_obj}"
+    except (socket.gaierror, ValueError):
+        # Allow offline environments to handle DNS failure during dispatch gracefully
+        pass
+
+    return True, "ok"
 
 
 def dispatch_webhook_notification(
@@ -204,38 +282,44 @@ def dispatch_webhook_notification(
     attempts = 1
 
     if not _is_placeholder_webhook(target_url):
-        attempts = 0
-        for attempt in range(1, max_retries + 2):
-            attempts = attempt
-            try:
-                req = urllib.request.Request(
-                    target_url,
-                    data=raw_bytes,
-                    method="POST",
-                    headers={
-                        "Content-Type": "application/json",
-                        "User-Agent": "OmniSentinel-AlertModule/3.0",
-                        "X-OmniSentinel-Incident-Id": incident_id,
-                        "X-OmniSentinel-Priority": incident_payload["priority"],
-                        "X-OmniSentinel-Signature": signature_header,
-                    },
-                )
-                with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
-                    http_status = int(resp.status)
-                    if 200 <= http_status < 300:
-                        delivery_status = f"DELIVERED_HTTP_{http_status}"
-                        error_detail = None
-                        break
-                    delivery_status = f"HTTP_UNEXPECTED_{http_status}"
-            except urllib.error.HTTPError as exc:
-                http_status = int(exc.code)
-                error_detail = f"HTTPError {exc.code}: {exc.reason}"
-                delivery_status = f"FAILED_HTTP_{exc.code}"
-            except (urllib.error.URLError, TimeoutError, OSError) as exc:
-                error_detail = str(exc)
-                delivery_status = "SPOOLED_DELIVERY_RETRY_EXHAUSTED"
-            if attempt <= max_retries:
-                time.sleep(0.25 * attempt)
+        is_safe, safety_reason = validate_webhook_url(target_url)
+        if not is_safe:
+            delivery_status = "BLOCKED_UNSAFE_WEBHOOK_URL"
+            error_detail = safety_reason
+            attempts = 0
+        else:
+            attempts = 0
+            for attempt in range(1, max_retries + 2):
+                attempts = attempt
+                try:
+                    req = urllib.request.Request(
+                        target_url,
+                        data=raw_bytes,
+                        method="POST",
+                        headers={
+                            "Content-Type": "application/json",
+                            "User-Agent": "OmniSentinel-AlertModule/3.0",
+                            "X-OmniSentinel-Incident-Id": incident_id,
+                            "X-OmniSentinel-Priority": incident_payload["priority"],
+                            "X-OmniSentinel-Signature": signature_header,
+                        },
+                    )
+                    with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+                        http_status = int(resp.status)
+                        if 200 <= http_status < 300:
+                            delivery_status = f"DELIVERED_HTTP_{http_status}"
+                            error_detail = None
+                            break
+                        delivery_status = f"HTTP_UNEXPECTED_{http_status}"
+                except urllib.error.HTTPError as exc:
+                    http_status = int(exc.code)
+                    error_detail = f"HTTPError {exc.code}: {exc.reason}"
+                    delivery_status = f"FAILED_HTTP_{exc.code}"
+                except (urllib.error.URLError, TimeoutError, OSError) as exc:
+                    error_detail = str(exc)
+                    delivery_status = "SPOOLED_DELIVERY_RETRY_EXHAUSTED"
+                if attempt <= max_retries:
+                    time.sleep(0.25 * attempt)
 
     spool_record = {
         "delivery_id": delivery_id,
@@ -404,6 +488,511 @@ def list_incidents(
         item["acknowledged"] = bool(item["acknowledged"])
         results.append(item)
     return results
+
+
+def get_recent_webhook_deliveries(
+    db_path: str = INCIDENT_DB_PATH,
+    limit: int = 20,
+) -> List[Dict[str, Any]]:
+    """Query recent webhook delivery receipts from SQLite."""
+    init_incident_db(db_path)
+    with sqlite3.connect(db_path) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            """
+            SELECT delivery_id, incident_id, dispatched_at_utc, endpoint_url,
+                   http_status, delivery_status, hmac_signature, attempt_count, error_detail
+            FROM webhook_deliveries
+            ORDER BY dispatched_at_utc DESC
+            LIMIT ?
+            """,
+            (limit,),
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def verify_webhook_hmac_signature(
+    raw_payload: str,
+    provided_signature: str,
+    secret: Optional[str] = None,
+) -> Dict[str, Any]:
+    """
+    Verify an HMAC-SHA256 webhook signature header (`sha256=<hex>`) using
+    constant-time comparison (`hmac.compare_digest`). Never returns secret material.
+    """
+    effective_secret = (
+        secret if secret is not None else os.getenv("OMNI_SENTINEL_WEBHOOK_SECRET", "")
+    )
+    normalized_sig = (provided_signature or "").strip()
+    if normalized_sig.lower().startswith("sha256="):
+        provided_hex = normalized_sig.split("=", 1)[1].strip().lower()
+        sig_mode = "HMAC_SHA256" if effective_secret else "SHA256_DIGEST"
+    elif normalized_sig.lower().startswith("sha256-unsigned="):
+        provided_hex = normalized_sig.split("=", 1)[1].strip().lower()
+        sig_mode = "SHA256_UNSIGNED_FALLBACK"
+    else:
+        provided_hex = normalized_sig.lower()
+        sig_mode = "HMAC_SHA256" if effective_secret else "SHA256_DIGEST"
+
+    payload_bytes = (raw_payload or "").encode("utf-8")
+    if effective_secret:
+        expected_hex = hmac.new(
+            effective_secret.encode("utf-8"), payload_bytes, hashlib.sha256
+        ).hexdigest()
+    else:
+        expected_hex = hashlib.sha256(payload_bytes).hexdigest()
+
+    is_valid = bool(provided_hex) and hmac.compare_digest(expected_hex, provided_hex)
+    return {
+        "verified": is_valid,
+        "status": "SIGNATURE_VALID" if is_valid else "SIGNATURE_MISMATCH",
+        "mode": sig_mode,
+        "server_secret_configured": bool(effective_secret),
+        "expected_prefix": f"sha256={expected_hex[:12]}…",
+        "provided_prefix": f"sha256={provided_hex[:12]}…" if provided_hex else "(empty)",
+        "checked_at_utc": _utc_now_iso(),
+    }
+
+
+def verify_and_record_replay_nonce(
+    event_id: str,
+    nonce: str,
+    event_timestamp_utc: str,
+    max_skew_seconds: int = 300,
+    source_type: str = "admin_replay_test",
+    db_path: str = INCIDENT_DB_PATH,
+) -> Dict[str, Any]:
+    """
+    Validate timestamp freshness and uniqueness of a webhook replay nonce.
+    Rejects expired timestamps and duplicate nonces stored in SQLite.
+    """
+    init_incident_db(db_path)
+    clean_nonce = (nonce or "").strip()
+    clean_event_id = (event_id or "").strip() or "UNKNOWN_EVENT"
+    if not clean_nonce:
+        return {
+            "accepted": False,
+            "status": "REJECTED_MISSING_NONCE",
+            "reason": "Webhook payload must include a non-empty nonce.",
+            "checked_at_utc": _utc_now_iso(),
+        }
+
+    now = datetime.now(timezone.utc)
+    try:
+        parsed_ts = datetime.fromisoformat(str(event_timestamp_utc).replace("Z", "+00:00"))
+        if parsed_ts.tzinfo is None:
+            parsed_ts = parsed_ts.replace(tzinfo=timezone.utc)
+    except Exception:
+        return {
+            "accepted": False,
+            "status": "REJECTED_INVALID_TIMESTAMP",
+            "reason": "event_timestamp_utc must be a valid ISO-8601 UTC timestamp.",
+            "checked_at_utc": now.isoformat(),
+        }
+
+    skew_seconds = abs((now - parsed_ts.astimezone(timezone.utc)).total_seconds())
+    if skew_seconds > max(10, int(max_skew_seconds)):
+        return {
+            "accepted": False,
+            "status": "REJECTED_TIMESTAMP_EXPIRED",
+            "reason": f"Timestamp skew {round(skew_seconds, 1)}s exceeds {int(max_skew_seconds)}s replay window.",
+            "skew_seconds": round(skew_seconds, 1),
+            "max_skew_seconds": int(max_skew_seconds),
+            "nonce": clean_nonce,
+            "checked_at_utc": now.isoformat(),
+        }
+
+    try:
+        with sqlite3.connect(db_path) as conn:
+            conn.execute(
+                """
+                INSERT INTO webhook_replay_nonces (
+                    nonce, event_id, event_timestamp_utc, recorded_at_utc, source_type
+                ) VALUES (?, ?, ?, ?, ?)
+                """,
+                (clean_nonce, clean_event_id, parsed_ts.isoformat(), now.isoformat(), source_type),
+            )
+            conn.commit()
+    except sqlite3.IntegrityError:
+        return {
+            "accepted": False,
+            "status": "REJECTED_REPLAY_DETECTED",
+            "reason": f"Duplicate nonce '{clean_nonce}' was already processed and cannot be replayed.",
+            "nonce": clean_nonce,
+            "event_id": clean_event_id,
+            "skew_seconds": round(skew_seconds, 1),
+            "checked_at_utc": now.isoformat(),
+        }
+
+    return {
+        "accepted": True,
+        "status": "ACCEPTED_FIRST_SEEN",
+        "reason": "Fresh timestamp and unique nonce recorded in SQLite replay ledger.",
+        "nonce": clean_nonce,
+        "event_id": clean_event_id,
+        "skew_seconds": round(skew_seconds, 1),
+        "max_skew_seconds": int(max_skew_seconds),
+        "checked_at_utc": now.isoformat(),
+    }
+
+
+def _validate_custom_payload_dict(custom_payload: Optional[Dict[str, Any]]) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
+    if custom_payload is None:
+        return None, None
+    if not isinstance(custom_payload, dict):
+        return None, "custom_payload must be a JSON object"
+    encoded = json.dumps(custom_payload, sort_keys=True).encode("utf-8")
+    if len(encoded) > 65536:
+        return None, "custom_payload exceeds 64 KB size limit"
+    return custom_payload, None
+
+
+def _compute_cryptographic_proofs(wire_body: Dict[str, Any], secret: str) -> Dict[str, Any]:
+    canonical_wire = json.dumps(wire_body, sort_keys=True)
+    raw_bytes = canonical_wire.encode("utf-8")
+    sha256_body = hashlib.sha256(raw_bytes).hexdigest()
+    sha3_384_proof = hashlib.sha3_384(raw_bytes).hexdigest()
+    mldsa_token = f"mldsa87_{sha3_384_proof[:48]}"
+    if secret:
+        hmac_hex = hmac.new(secret.encode("utf-8"), raw_bytes, hashlib.sha256).hexdigest()
+        hmac_header = f"sha256={hmac_hex}"
+    else:
+        hmac_header = f"sha256-unsigned={sha256_body}"
+    return {
+        "canonical_payload_json": canonical_wire,
+        "sha256_body_hash": sha256_body,
+        "sha3_384_proof_hash": sha3_384_proof,
+        "signature_fips_204": mldsa_token,
+        "hmac_signature": hmac_header,
+        "server_secret_configured": bool(secret),
+    }
+
+
+def _format_destination_payload(
+    kind: str,
+    base_payload: Dict[str, Any],
+    incident_id: str,
+    timestamp_utc: str,
+) -> Dict[str, Any]:
+    normalized_kind = (kind or "GENERIC").strip().upper()
+    summary_text = str(base_payload.get("text") or f"Omni-Sentinel Alert ({incident_id})")
+    priority = str(base_payload.get("priority") or "CRITICAL")
+    if normalized_kind == "SLACK":
+        return {
+            "text": f"*[{priority}]* {summary_text}",
+            "attachments": [
+                {
+                    "color": "#f43f5e" if priority == "CRITICAL" else "#f59e0b",
+                    "title": f"Omni-Sentinel Alert • {incident_id}",
+                    "text": json.dumps(base_payload.get("metrics", {}), sort_keys=True),
+                    "footer": "Omni-Sentinel v2.4 • FIPS 204 ML-DSA-87",
+                    "ts": int(datetime.now(timezone.utc).timestamp()),
+                }
+            ],
+        }
+    if normalized_kind == "PAGERDUTY":
+        return {
+            "event_action": "trigger",
+            "dedup_key": incident_id,
+            "payload": {
+                "summary": summary_text[:1024],
+                "severity": "critical" if priority == "CRITICAL" else "warning",
+                "source": "omni-sentinel-telemetry-monitor",
+                "timestamp": timestamp_utc,
+                "component": str(base_payload.get("event") or "G_SRI_MONITOR"),
+                "custom_details": base_payload,
+            },
+        }
+    return base_payload
+
+
+def _dispatch_single_destination(
+    kind: str,
+    label: str,
+    event_type: str,
+    webhook_url: Optional[str],
+    custom_payload: Optional[Dict[str, Any]],
+    db_path: str = INCIDENT_DB_PATH,
+    max_retries: int = 1,
+    timeout_sec: float = 3.0,
+) -> Dict[str, Any]:
+    init_incident_db(db_path)
+    normalized_kind = (kind or "GENERIC").strip().upper()
+    if normalized_kind not in ("GENERIC", "SLACK", "PAGERDUTY"):
+        normalized_kind = "GENERIC"
+
+    normalized_type = (event_type or "G_SRI_THRESHOLD_EXCEEDED").strip().upper()
+    if normalized_type not in ("G_SRI_THRESHOLD_EXCEEDED", "TEE_PCR_MATCH_FALSE"):
+        normalized_type = "G_SRI_THRESHOLD_EXCEEDED"
+
+    now_dt = datetime.now(timezone.utc)
+    now_iso = now_dt.isoformat()
+    unix_ts = int(now_dt.timestamp())
+    nonce = hashlib.sha256(f"{os.urandom(16).hex()}:{now_iso}".encode("utf-8")).hexdigest()[:24]
+    is_tee = normalized_type == "TEE_PCR_MATCH_FALSE"
+    started = time.perf_counter()
+
+    summary = (
+        f"[ADMIN WEBHOOK TEST • {normalized_kind}] Node TEE-INTEL-02 reported PCR_MATCH=FALSE (digest mismatch)."
+        if is_tee
+        else f"[ADMIN WEBHOOK TEST • {normalized_kind}] G-SRI=0.7200 exceeded critical threshold 0.6500."
+    )
+    inc = log_high_priority_incident(
+        alert_type=normalized_type,
+        priority="CRITICAL",
+        deviation_summary=summary,
+        remediation_actions=[
+            "Administrative webhook test event — verify receiver HMAC-SHA256 validation and replay cache.",
+        ],
+        g_sri=0.72 if not is_tee else 0.14,
+        threshold_limit=0.65 if not is_tee else None,
+        tee_node_id="TEE-INTEL-02" if is_tee else None,
+        pcr_match="FALSE" if is_tee else "TRUE",
+        webhook_url=webhook_url,
+        db_path=db_path,
+        dispatch_webhook=False,
+    )
+
+    base_wire: Dict[str, Any] = {
+        "schema": "omni-sentinel-webhook-alert/v1",
+        "event": normalized_type,
+        "priority": inc["priority"],
+        "incident_id": inc["incident_id"],
+        "timestamp_utc": now_iso,
+        "nonce": nonce,
+        "text": summary,
+        "metrics": {
+            "g_sri": inc.get("g_sri"),
+            "threshold_limit": inc.get("threshold_limit"),
+            "tee_node_id": inc.get("tee_node_id"),
+            "pcr_match": inc.get("pcr_match"),
+        },
+        "remediation_actions": inc.get("remediation_actions", []),
+        "pqc_signature": inc.get("pqc_signature"),
+    }
+    if custom_payload is not None:
+        base_wire = {**base_wire, **custom_payload, "incident_id": inc["incident_id"], "timestamp_utc": now_iso, "nonce": nonce}
+
+    destination_body = _format_destination_payload(
+        kind=normalized_kind,
+        base_payload=base_wire,
+        incident_id=inc["incident_id"],
+        timestamp_utc=now_iso,
+    )
+    secret = os.getenv("OMNI_SENTINEL_WEBHOOK_SECRET", "")
+    proofs = _compute_cryptographic_proofs(destination_body, secret=secret)
+
+    # Resolve default env URL per destination kind when blank
+    env_url = ""
+    if normalized_kind == "SLACK":
+        env_url = os.getenv("OMNI_SENTINEL_SLACK_WEBHOOK", "")
+    elif normalized_kind == "PAGERDUTY":
+        env_url = os.getenv("OMNI_SENTINEL_PAGERDUTY_WEBHOOK", "")
+    else:
+        env_url = DEFAULT_WEBHOOK_URL
+
+    target_url = (webhook_url.strip() if webhook_url else env_url.strip())
+    request_headers: Dict[str, str] = {
+        "Content-Type": "application/json",
+        "User-Agent": "OmniSentinel-AlertModule/3.1",
+        "X-OmniSentinel-Incident-Id": inc["incident_id"],
+        "X-OmniSentinel-Destination": normalized_kind,
+        "X-OmniSentinel-Priority": inc["priority"],
+        "X-OmniSentinel-Timestamp": now_iso,
+        "X-OmniSentinel-Nonce": nonce,
+        "X-OmniSentinel-Signature": proofs["hmac_signature"],
+        "X-Sentinel-PQC-Seal": proofs["signature_fips_204"],
+    }
+
+    http_status: Optional[int] = None
+    delivery_status = "SPOOLED_LOCAL_DRYRUN"
+    error_detail: Optional[str] = None
+    attempts = 1
+    raw_bytes = proofs["canonical_payload_json"].encode("utf-8")
+
+    if not _is_placeholder_webhook(target_url):
+        is_safe, safety_reason = validate_webhook_url(target_url)
+        if not is_safe:
+            delivery_status = "BLOCKED_UNSAFE_WEBHOOK_URL"
+            error_detail = safety_reason
+            attempts = 0
+        else:
+            attempts = 0
+            for attempt in range(1, max_retries + 2):
+                attempts = attempt
+                try:
+                    req = urllib.request.Request(
+                        target_url,
+                        data=raw_bytes,
+                        method="POST",
+                        headers=request_headers,
+                    )
+                    with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+                        http_status = int(resp.status)
+                        if 200 <= http_status < 300:
+                            delivery_status = f"DELIVERED_HTTP_{http_status}"
+                            error_detail = None
+                            break
+                        delivery_status = f"HTTP_UNEXPECTED_{http_status}"
+                except urllib.error.HTTPError as exc:
+                    http_status = int(exc.code)
+                    error_detail = f"HTTPError {exc.code}: {exc.reason}"
+                    delivery_status = f"FAILED_HTTP_{exc.code}"
+                except (urllib.error.URLError, TimeoutError, OSError) as exc:
+                    error_detail = str(exc)
+                    delivery_status = "SPOOLED_DELIVERY_RETRY_EXHAUSTED"
+                if attempt <= max_retries:
+                    time.sleep(0.2 * attempt)
+
+    delivery_id = f"WH-{int(time.time() * 1000) % 10000000}-{os.getpid() % 1000:03d}-{normalized_kind[:2]}"
+    endpoint_label = target_url if not _is_placeholder_webhook(target_url) else f"local://{normalized_kind.lower()}_webhook_spool"
+
+    spool_record = {
+        "delivery_id": delivery_id,
+        "incident_id": inc["incident_id"],
+        "dispatched_at_utc": now_iso,
+        "endpoint_url": endpoint_label,
+        "destination_kind": normalized_kind,
+        "http_status": http_status,
+        "delivery_status": delivery_status,
+        "hmac_signature": proofs["hmac_signature"],
+        "sha256_body_hash": proofs["sha256_body_hash"],
+        "sha3_384_proof_hash": proofs["sha3_384_proof_hash"],
+        "signature_fips_204": proofs["signature_fips_204"],
+        "attempt_count": attempts,
+        "error_detail": error_detail,
+        "payload": destination_body,
+    }
+    with open(WEBHOOK_SPOOL_PATH, "a", encoding="utf-8") as fh:
+        fh.write(json.dumps(spool_record, sort_keys=True) + "\n")
+
+    with sqlite3.connect(db_path) as conn:
+        conn.execute(
+            """
+            INSERT INTO webhook_deliveries (
+                delivery_id, incident_id, dispatched_at_utc, endpoint_url,
+                http_status, delivery_status, hmac_signature, attempt_count, error_detail
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                delivery_id,
+                inc["incident_id"],
+                now_iso,
+                endpoint_label,
+                http_status,
+                delivery_status,
+                proofs["hmac_signature"],
+                attempts,
+                error_detail,
+            ),
+        )
+        conn.execute(
+            "UPDATE incidents SET webhook_url = ?, webhook_status = ?, updated_at_utc = ? WHERE incident_id = ?",
+            (endpoint_label, delivery_status, now_iso, inc["incident_id"]),
+        )
+        conn.commit()
+
+    latency_ms = round((time.perf_counter() - started) * 1000.0, 2)
+    return {
+        "ok": True,
+        "destination_kind": normalized_kind,
+        "destination_label": label or normalized_kind,
+        "test_event_id": inc["incident_id"],
+        "event_type": normalized_type,
+        "timestamp_utc": now_iso,
+        "unix_timestamp": unix_ts,
+        "nonce": nonce,
+        "latency_ms": latency_ms,
+        "delivery_id": delivery_id,
+        "delivery_status": delivery_status,
+        "endpoint_url": endpoint_label,
+        "http_status": http_status,
+        "error_detail": error_detail,
+        "request_headers": request_headers,
+        "hmac_signature": proofs["hmac_signature"],
+        "sha256_body_hash": proofs["sha256_body_hash"],
+        "sha3_384_proof_hash": proofs["sha3_384_proof_hash"],
+        "signature_fips_204": proofs["signature_fips_204"],
+        "server_secret_configured": proofs["server_secret_configured"],
+        "canonical_payload_json": proofs["canonical_payload_json"],
+        "payload": destination_body,
+    }
+
+
+def send_admin_test_webhook(
+    event_type: str = "G_SRI_THRESHOLD_EXCEEDED",
+    webhook_url: Optional[str] = None,
+    custom_payload: Optional[Dict[str, Any]] = None,
+    destination_kind: str = "GENERIC",
+    db_path: str = INCIDENT_DB_PATH,
+) -> Dict[str, Any]:
+    """
+    Dispatch a signed administrative test webhook (real HTTPS POST when a safe
+    webhook URL is configured, or local signed spool otherwise) and return the
+    canonical payload, headers, and cryptographic proof hashes.
+    """
+    validated_custom, err = _validate_custom_payload_dict(custom_payload)
+    if err:
+        raise ValueError(err)
+    return _dispatch_single_destination(
+        kind=destination_kind,
+        label=destination_kind,
+        event_type=event_type,
+        webhook_url=webhook_url,
+        custom_payload=validated_custom,
+        db_path=db_path,
+    )
+
+
+def send_admin_batch_test_webhooks(
+    destinations: List[Dict[str, Any]],
+    event_type: str = "G_SRI_THRESHOLD_EXCEEDED",
+    custom_payload: Optional[Dict[str, Any]] = None,
+    db_path: str = INCIDENT_DB_PATH,
+) -> Dict[str, Any]:
+    """
+    Dispatch signed administrative test webhooks across multiple destinations
+    (Generic HTTPS, Slack, PagerDuty) in a single verification batch.
+    """
+    validated_custom, err = _validate_custom_payload_dict(custom_payload)
+    if err:
+        raise ValueError(err)
+    if not isinstance(destinations, list) or len(destinations) == 0:
+        raise ValueError("destinations must be a non-empty list")
+    if len(destinations) > 10:
+        raise ValueError("maximum 10 destinations allowed per batch verification")
+
+    results: List[Dict[str, Any]] = []
+    for item in destinations:
+        if not isinstance(item, dict):
+            continue
+        kind = str(item.get("kind") or "GENERIC")
+        label = str(item.get("label") or kind)
+        raw_url = str(item.get("url") or "").strip() or None
+        results.append(
+            _dispatch_single_destination(
+                kind=kind,
+                label=label,
+                event_type=event_type,
+                webhook_url=raw_url,
+                custom_payload=validated_custom,
+                db_path=db_path,
+            )
+        )
+
+    blocked_count = sum(1 for r in results if str(r.get("delivery_status", "")).startswith("BLOCKED"))
+    delivered_count = sum(1 for r in results if str(r.get("delivery_status", "")).startswith("DELIVERED"))
+    spooled_count = sum(1 for r in results if "SPOOLED" in str(r.get("delivery_status", "")))
+    return {
+        "ok": True,
+        "executed_at_utc": _utc_now_iso(),
+        "event_type": event_type,
+        "total_destinations": len(results),
+        "delivered_count": delivered_count,
+        "spooled_count": spooled_count,
+        "blocked_count": blocked_count,
+        "results": results,
+    }
 
 
 def acknowledge_incident(

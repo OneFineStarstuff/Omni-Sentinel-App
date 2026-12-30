@@ -100,7 +100,7 @@ const DEFAULT_SEED_TASKS: PQCRemediationTask[] = [
 
 let cachedDb: Firestore | null = null;
 
-function getFirebaseClients() {
+export function getFirebaseClients() {
   const app = getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG);
   const auth = getAuth(app);
   if (!cachedDb) {

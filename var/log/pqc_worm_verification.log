@@ -1,1 +1,3 @@
 [2026-12-20T11:30:56.188651+00:00] [WARNING] [verify_pqc_worm_and_tee] status=WARNING_DISCREPANCIES_DETECTED | worm=GAPS_DETECTED | s3_lock=True | dag=True | PCR_MATCH=TRUE (7/7) | discrepancies=12
+[2026-12-24T11:01:50.835752+00:00] [WARNING] [verify_pqc_worm_and_tee] status=WARNING_DISCREPANCIES_DETECTED | worm=GAPS_DETECTED | s3_lock=True | dag=True | PCR_MATCH=TRUE (7/7) | discrepancies=12
+[2026-12-24T11:05:16.168447+00:00] [WARNING] [verify_pqc_worm_and_tee] status=WARNING_DISCREPANCIES_DETECTED | worm=GAPS_DETECTED | s3_lock=True | dag=True | PCR_MATCH=TRUE (7/7) | discrepancies=12

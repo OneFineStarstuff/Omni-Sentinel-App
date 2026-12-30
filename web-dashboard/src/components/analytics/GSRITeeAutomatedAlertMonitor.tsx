@@ -30,8 +30,10 @@ import {
 } from '../../services/gsriTeeMonitoringService';
 import {
   fetchVardataOverview,
+  triggerGsriMonitorEvaluation,
   triggerTeeRestoreNominal,
 } from '../../services/vardataApiService';
+import { thresholdAlertManager } from '../../services/alerting/ThresholdAlertManager';
 
 interface EnclaveSnapshot {
   node_id: string;
@@ -180,6 +182,13 @@ export const GSRITeeAutomatedAlertMonitor: React.FC = () => {
       const triggerKind: AutomatedAlertDispatch['triggerType'] =
         top.kind === 'PCR_MATCH_ANOMALY' ? 'TEE_TPM_PCR_FAILURE' : 'G_SRI_THRESHOLD';
       dispatchNotification(top.severity, triggerKind, top.title, top.message);
+      if (top.kind === 'PCR_MATCH_ANOMALY') {
+        thresholdAlertManager.evaluateEnclaveAttestation(observedEnclaves, true);
+      } else {
+        void triggerGsriMonitorEvaluation({ gsriOverride: observedGsri, dispatchAlerts: true }).catch(() => {
+          // Backend webhook dispatch is best-effort when running offline
+        });
+      }
     } else if (evaluation.triggeredProtocols.some((p) => p.priority === 'P2_PREEMPTIVE')) {
       const proto = evaluation.triggeredProtocols[0];
       dispatchNotification('WARNING', 'G_SRI_THRESHOLD', `Preemptive Protocol: ${proto.protocolId}`, proto.trigger);

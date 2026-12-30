@@ -1,5 +1,5 @@
 {
-  "checked_at_utc": "2026-12-08T11:23:46.048639+00:00",
+  "checked_at_utc": "2026-12-24T11:05:16.012653+00:00",
   "monitor": "sentinel_endpoint_gsri_monitor.py v1.0",
   "epistemic_note": "GIEN metrics and thresholds are [FICTIONAL] / [SIMULATED \u2014 PLACEHOLDER VALUES ONLY].",
   "endpoints_polled": [
@@ -22,7 +22,7 @@
       "endpoint": "http://127.0.0.1:8081/api/v1/telemetry/gsri",
       "source_mode": "LOCAL_CACHE_FALLBACK",
       "http_status": null,
-      "latency_ms": 0.06,
+      "latency_ms": 0.1,
       "reachable": false,
       "fallback_reason": "Live HTTP skipped (--offline-cache)",
       "metrics": {
@@ -82,6 +82,6 @@
     ]
   },
   "dispatch_action": null,
-  "sha3_384_digest": "9948566ee51dbaa1a6c44c3bcaa3abc7fb1e4c27f2ca18352fc34745e60c5a193eeafdd49393705a78361785984b5b67",
-  "signature_fips_204": "mldsa87_9948566ee51dbaa1a6c44c3bcaa3abc7fb1e4c27f2ca1835"
+  "sha3_384_digest": "a52790489351aae158e201bc333e7b985abc0b18e784bb3c46c0544e8fa639dcc0cdb17a5414cca1b97c9ca4294b4d39",
+  "signature_fips_204": "mldsa87_a52790489351aae158e201bc333e7b985abc0b18e784bb3c"
 }

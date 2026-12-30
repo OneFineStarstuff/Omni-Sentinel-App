@@ -106,6 +106,44 @@ function createVardataMiddlewarePlugin(): Plugin {
           sendJson(200, await runVardataAction('ack-alert', payload));
           return;
         }
+        if (method === 'GET' && urlPath === '/gsri-monitor') {
+          sendJson(200, await runVardataAction('gsri-monitor'));
+          return;
+        }
+        if (method === 'GET' && urlPath === '/schedule-verification') {
+          sendJson(200, await runVardataAction('schedule-verification'));
+          return;
+        }
+        if (method === 'POST' && urlPath === '/monitor/evaluate') {
+          const payload = await readRequestBody(req);
+          sendJson(200, await runVardataAction('evaluate-gsri-monitor', payload));
+          return;
+        }
+        if (method === 'POST' && urlPath === '/monitor/verify-worm-tee') {
+          const payload = await readRequestBody(req);
+          sendJson(200, await runVardataAction('verify-worm-tee', payload));
+          return;
+        }
+        if (method === 'POST' && urlPath === '/webhook/test-delivery') {
+          const payload = await readRequestBody(req);
+          sendJson(200, await runVardataAction('webhook-test-delivery', payload));
+          return;
+        }
+        if (method === 'POST' && urlPath === '/webhook/batch-test') {
+          const payload = await readRequestBody(req);
+          sendJson(200, await runVardataAction('webhook-batch-test', payload));
+          return;
+        }
+        if (method === 'POST' && urlPath === '/webhook/verify-hmac') {
+          const payload = await readRequestBody(req);
+          sendJson(200, await runVardataAction('webhook-verify-hmac', payload));
+          return;
+        }
+        if (method === 'POST' && urlPath === '/webhook/test-replay') {
+          const payload = await readRequestBody(req);
+          sendJson(200, await runVardataAction('webhook-test-replay', payload));
+          return;
+        }
         next();
       } catch (error: any) {
         sendJson(
@@ -129,4 +167,25 @@ function createVardataMiddlewarePlugin(): Plugin {
 
 export default defineConfig({
   plugins: [react(), createVardataMiddlewarePlugin()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return;
+          if (id.includes('recharts')) return 'vendor-recharts';
+          if (id.includes('d3')) return 'vendor-d3';
+          if (id.includes('jspdf') || id.includes('html2canvas') || id.includes('canvg')) return 'vendor-pdf';
+          if (id.includes('framer-motion')) return 'vendor-motion';
+          if (id.includes('firebase')) return 'vendor-firebase';
+          if (id.includes('lucide-react')) return 'vendor-icons';
+          if (id.includes('react-router') || id.includes('react-dom') || id.includes('/react/')) {
+            return 'vendor-react';
+          }
+          if (id.includes('rxjs') || id.includes('ajv') || id.includes('fuse.js')) {
+            return 'vendor-utils';
+          }
+        },
+      },
+    },
+  },
 });

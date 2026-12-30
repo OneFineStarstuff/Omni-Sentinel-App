@@ -1,5 +1,5 @@
 {
-  "validated_at_utc": "2026-12-20T11:30:56.181481+00:00",
+  "validated_at_utc": "2026-12-24T11:05:16.163959+00:00",
   "validator": "pqc_worm_gap_validator.py v1.0",
   "target_s3_bucket": "s3://omni-sentinel-pqc-worm-audit",
   "max_allowed_schedule_gap_minutes": 65,
@@ -39,8 +39,8 @@
       "last_batch_id": "BATCH-PQC-20261202115520-0012",
       "consecutive_failures": 0,
       "next_scheduled_run": "2026-12-02T12:55:20.138840+00:00",
-      "minutes_since_last_execution": 25895.6,
-      "schedule_overdue_minutes": 25835.6
+      "minutes_since_last_execution": 31629.93,
+      "schedule_overdue_minutes": 31569.93
     },
     "gien_status_snapshot": {
       "last_commit_timestamp": 1786001562.8002574,
@@ -166,9 +166,9 @@
       "gap_type": "MISSED_SCHEDULED_RUN",
       "severity": "CRITICAL",
       "batch_id": "BATCH-PQC-20261202115520-0012",
-      "overdue_minutes": 25835.6,
+      "overdue_minutes": 31569.93,
       "next_scheduled_run": "2026-12-02T12:55:20.138840+00:00",
-      "description": "pqc_worm_logger.py missed scheduled run at 2026-12-02T12:55:20.138840+00:00 by 25835.6m (max gap 65m)."
+      "description": "pqc_worm_logger.py missed scheduled run at 2026-12-02T12:55:20.138840+00:00 by 31569.93m (max gap 65m)."
     }
   ],
   "failed_batches": [
@@ -192,8 +192,8 @@
     "Run `python3 omni_worm_tee_verifier.py` after catch-up commit to re-attest Merkle-DAG continuity."
   ],
   "forensic_proof": {
-    "sha3_384_hash": "2577d57438845972085f61b1286b4cc66db05484e2cf5ba1f235ed292953b63eb38b9dd4c79ac50aa10b27e5b08b6eeb",
-    "signature_fips_204": "mldsa87_2577d57438845972085f61b1286b4cc66db05484e2cf5ba1f235ed292953b63eb38b9dd4c79ac50aa10b27e5b08b6eeb",
+    "sha3_384_hash": "e73a3b62604d9cecfd7104dc27e4d4b0af3c668097e6ecb40367149d463abe53dad5fcc49b3e744e848d835eaec29dae",
+    "signature_fips_204": "mldsa87_e73a3b62604d9cecfd7104dc27e4d4b0af3c668097e6ecb40367149d463abe53dad5fcc49b3e744e848d835eaec29dae",
     "pqc_standard": "NIST FIPS 204 (ML-DSA-87)"
   }
 }

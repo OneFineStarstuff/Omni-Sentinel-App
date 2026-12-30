@@ -29,7 +29,11 @@ export const RBACGuard: React.FC<RBACGuardProps> = ({ children, allowedRoles, vi
   }
 
   return (
-    <div className="min-h-[500px] flex items-center justify-center p-6 animate-in fade-in duration-300">
+    <div
+      role="alert"
+      data-testid="rbac-access-restricted"
+      className="min-h-[500px] flex items-center justify-center p-6 animate-in fade-in duration-300"
+    >
       <div className="bg-slate-900 border border-red-800/80 rounded-2xl max-w-xl w-full p-8 shadow-2xl shadow-red-950/40 text-center space-y-6">
         <div className="w-16 h-16 rounded-2xl bg-red-950/80 border border-red-700 mx-auto flex items-center justify-center shadow-lg shadow-red-950">
           <Lock className="w-8 h-8 text-red-400" />
@@ -41,7 +45,7 @@ export const RBACGuard: React.FC<RBACGuardProps> = ({ children, allowedRoles, vi
           </span>
           <h2 className="text-xl font-bold text-slate-100 mt-3">{viewTitle}</h2>
           <p className="text-xs text-slate-400 mt-2 leading-relaxed">
-            Access to this governance cockpit view is restricted to authenticated users with authorized organizational roles under Protocol SGR-028 & statutory segregation of duties.
+            Access to this governance cockpit view is restricted under Protocol SGR-028 &amp; statutory segregation of duties. Switch to an authorized role below to preview this view in simulation mode.
           </p>
         </div>
 
@@ -51,18 +55,18 @@ export const RBACGuard: React.FC<RBACGuardProps> = ({ children, allowedRoles, vi
             <span className="text-slate-400">Current User Role:</span>
             <span className="text-amber-400 font-bold">{userRole}</span>
           </div>
-          <div className="flex justify-between items-center">
-            <span className="text-slate-400">Required Roles:</span>
-            <span className="text-cyan-400 font-bold">{allowedRoles.join(', ')}</span>
+          <div className="flex justify-between items-center gap-2">
+            <span className="text-slate-400 shrink-0">Required Roles:</span>
+            <span className="text-cyan-400 font-bold text-right">{allowedRoles.join(', ')}</span>
           </div>
         </div>
 
         {/* Role Switcher for Testing / Demonstration */}
         <div className="pt-2 text-left">
-          <label className="text-[11px] font-mono text-slate-400 uppercase tracking-wider block mb-2 flex items-center gap-1.5">
-            <UserCheck className="w-3.5 h-3.5 text-cyan-400" />
-            Switch Active Role (RBAC Simulation):
-          </label>
+          <div className="text-[11px] font-mono text-amber-300/90 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <UserCheck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            <span>Client-Side Role Switcher (UI Preview Only)</span>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {ALL_ROLES.map(({ role, label }) => {
               const isAllowed = allowedRoles.includes(role);
@@ -71,8 +75,9 @@ export const RBACGuard: React.FC<RBACGuardProps> = ({ children, allowedRoles, vi
                 <button
                   key={role}
                   type="button"
+                  data-testid={`rbac-switch-role-${role.toLowerCase()}`}
                   onClick={() => setUserRole(role)}
-                  className={`px-3 py-2 rounded-lg text-left text-xs font-mono transition-all border ${
+                  className={`px-3 py-2 min-h-[48px] rounded-lg text-left text-xs font-mono transition-all border ${
                     isActive
                       ? 'bg-cyan-950/60 border-cyan-500 text-cyan-300'
                       : isAllowed
@@ -80,7 +85,7 @@ export const RBACGuard: React.FC<RBACGuardProps> = ({ children, allowedRoles, vi
                       : 'bg-slate-950 border-slate-800 text-slate-400 hover:bg-slate-800/40'
                   }`}
                 >
-                  <div className="font-bold flex items-center justify-between">
+                  <div className="font-bold flex items-center justify-between gap-2">
                     <span>{role}</span>
                     {isAllowed && <span className="text-[10px] text-emerald-400">Authorized</span>}
                   </div>
@@ -93,8 +98,10 @@ export const RBACGuard: React.FC<RBACGuardProps> = ({ children, allowedRoles, vi
 
         <div className="pt-4 border-t border-slate-800 flex justify-center">
           <button
+            type="button"
+            data-testid="rbac-return-home-btn"
             onClick={() => navigate('/')}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-mono transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 min-h-[48px] rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-mono transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Return to Executive Summary
           </button>
