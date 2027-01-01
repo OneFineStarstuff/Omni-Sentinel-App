@@ -29,8 +29,15 @@ import urllib.request
 import urllib.error
 from datetime import datetime, timezone
 
-VAR_DIR = "/app/applet/vardata"
+try:  # pragma: no cover - import shim
+    from omni_paths import VAR_DIR, LOG_DIR  # type: ignore
+except ImportError:  # standalone execution outside the repository root
+    VAR_DIR = os.environ.get("OMNI_SENTINEL_VAR_DIR") or os.path.join(
+        os.getcwd(), "vardata"
+    )
+    LOG_DIR = os.path.dirname(VAR_DIR)
 os.makedirs(VAR_DIR, exist_ok=True)
+os.makedirs(LOG_DIR, exist_ok=True)
 
 ALERTS_FILE = os.path.join(VAR_DIR, "alerts.json")
 DISPATCH_LOG_FILE = os.path.join(VAR_DIR, "channel_dispatch_log.json")

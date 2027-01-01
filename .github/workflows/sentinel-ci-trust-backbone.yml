@@ -17,6 +17,11 @@ jobs:
   eu-trust-gates:
     name: EU AI Act (2024/1689) & DORA (2022/2554) Trust Gate
     runs-on: ubuntu-24.04
+    env:
+      # The monitors historically wrote to /app/applet, a path that does not
+      # exist on a hosted runner (PermissionError: '/app'). Pin the writable
+      # root to the checkout so every gate step shares one evidence directory.
+      OMNI_SENTINEL_ROOT: ${{ github.workspace }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -54,6 +59,9 @@ jobs:
         run: |
           npm --prefix web-dashboard ci --no-audit --no-fund
           npm --prefix web-dashboard run build
+
+      - name: 5b. Release policy syntax guard (Rego v1)
+        run: python3 tests/test_eu_dora_policy_syntax.py
 
       - name: 6. OPA-Rego EU AI Act & DORA Policy Evaluation
         uses: open-policy-agent/setup-opa@v2

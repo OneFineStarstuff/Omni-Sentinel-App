@@ -29,8 +29,13 @@ from omni_sentinel_alert_system import (
     create_and_dispatch_alert,
 )
 
-VAR_DIR = "/app/applet/vardata"
-LOG_DIR = "/app/applet/var/log"
+try:  # pragma: no cover - import shim
+    from omni_paths import VAR_DIR, LOG_DIR  # type: ignore
+except ImportError:  # standalone execution outside the repository root
+    VAR_DIR = os.environ.get("OMNI_SENTINEL_VAR_DIR") or os.path.join(
+        os.getcwd(), "vardata"
+    )
+    LOG_DIR = os.path.join(os.path.dirname(VAR_DIR), "var", "log")
 os.makedirs(VAR_DIR, exist_ok=True)
 os.makedirs(LOG_DIR, exist_ok=True)
 

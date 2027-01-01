@@ -319,17 +319,24 @@ def monitor_once(
         else:
             # Proactive early warning BEFORE warn/crit threshold breach (also log to SQLite + webhook)
             created = alert_sys.create_and_dispatch_alert(
+                alert_type="G_SRI_PROACTIVE_ENDPOINT_WATCH",
                 severity="WARNING",
-                metric="G-SRI_PROACTIVE_ENDPOINT_WATCH",
-                observed=eval_res["g_sri"],
-                threshold=eval_res["thresholds"]["approach_crit"],
                 title=f"Proactive G-SRI Warning ({eval_res['status']}): G-SRI={eval_res['g_sri']:.4f}",
-                detail=(
-                    f"Incoming endpoint metrics approaching limit (Crit={crit_threshold:.2f}, "
-                    f"ApproachCrit={eval_res['thresholds']['approach_crit']:.4f}, "
-                    f"Slope={eval_res['slope_per_poll']:+.4f}/poll)."
-                ),
-                remediation_steps=eval_res["recommended_actions"],
+                details={
+                    "metric": "G-SRI_PROACTIVE_ENDPOINT_WATCH",
+                    "observed": eval_res["g_sri"],
+                    "threshold": eval_res["thresholds"]["approach_crit"],
+                    "crit_threshold": crit_threshold,
+                    "slope_per_poll": eval_res["slope_per_poll"],
+                    "detail": (
+                        f"Incoming endpoint metrics approaching limit (Crit={crit_threshold:.2f}, "
+                        f"ApproachCrit={eval_res['thresholds']['approach_crit']:.4f}, "
+                        f"Slope={eval_res['slope_per_poll']:+.4f}/poll)."
+                    ),
+                },
+                recommended_action=" | ".join(eval_res["recommended_actions"])
+                if isinstance(eval_res["recommended_actions"], list)
+                else str(eval_res["recommended_actions"]),
             )
             inc = alert_mod.log_high_priority_incident(
                 alert_type="G_SRI_PROACTIVE_APPROACHING_LIMIT",

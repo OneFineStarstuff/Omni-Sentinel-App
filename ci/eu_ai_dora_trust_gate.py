@@ -41,11 +41,19 @@ def evaluate_gate() -> dict:
             "web-dashboard/src/components/compliance/DORAReadinessTracker.tsx"
         ),
         "missing_artifacts": missing,
+        "evidence_mode": "SIMULATED_FIXTURE",
+        "evidence_note": (
+            "observed.* values below are fixed simulation constants carried in this "
+            "gate, not live telemetry. They are published so the OPA release policy "
+            "has a defined shape to evaluate; they are not a measurement of the "
+            "running system and must not be cited as supervisory evidence."
+        ),
         "thresholds": {
             "max_s_sys": 0.350,
             "max_g_sri": 0.450,
             "max_delta_drift": 0.045,
             "min_rtee_coherence": 99.50,
+            "max_worm_delay_min": 30,
         },
         "observed": {
             "s_sys": 0.284,
