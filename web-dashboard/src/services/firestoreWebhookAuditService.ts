@@ -43,6 +43,8 @@ export interface WebhookAuditLogEntry {
   latencyMs: number;
   requestPayloadJson: string;
   redactedHeadersJson: string;
+  originIp?: string;
+  payloadTags?: string[];
   timestampUtc: string;
   firestoreSynced: boolean;
   fromCache?: boolean;
@@ -132,11 +134,59 @@ function normalizeDestinationKind(raw?: string): WebhookAuditDestinationKind {
   return 'GENERIC';
 }
 
+export function extractOriginIpFromAuditData(
+  payloadJson: string,
+  headersJson: string
+): string | undefined {
+  try {
+    const h = JSON.parse(headersJson) as Record<string, unknown>;
+    for (const key of Object.keys(h)) {
+      const lower = key.toLowerCase();
+      if (lower === 'x-forwarded-for' || lower === 'x-real-ip' || lower === 'x-origin-ip') {
+        const val = String(h[key] ?? '').split(',')[0].trim();
+        if (val) return val.slice(0, 64);
+      }
+    }
+  } catch {
+    // ignore invalid header JSON
+  }
+  try {
+    const p = JSON.parse(payloadJson) as Record<string, unknown>;
+    const ip = p.origin_ip ?? p.source_ip ?? p.client_ip;
+    if (typeof ip === 'string' && ip.trim()) return ip.trim().slice(0, 64);
+  } catch {
+    // ignore invalid payload JSON
+  }
+  return undefined;
+}
+
+export function extractPayloadTagsFromJson(payloadJson: string): string[] {
+  try {
+    const p = JSON.parse(payloadJson) as Record<string, unknown>;
+    const out = new Set<string>();
+    const raw = p.custom_tags ?? p.tags;
+    if (Array.isArray(raw)) {
+      for (const item of raw) {
+        const clean = String(item).trim().toLowerCase();
+        if (clean) out.add(clean.slice(0, 48));
+      }
+    }
+    if (typeof p.priority === 'string' && p.priority.trim()) {
+      out.add(`priority:${p.priority.trim().toLowerCase()}`);
+    }
+    return Array.from(out).slice(0, 20);
+  } catch {
+    return [];
+  }
+}
+
 export function buildAuditEntryFromDelivery(
   res: WebhookTestDeliveryResponse,
   entryType: WebhookAuditEntryType = 'DELIVERY'
 ): WebhookAuditLogEntry {
   const safeHeaders = redactHeadersForAudit(res.request_headers);
+  const redactedHeadersJson = truncateUtf8(JSON.stringify(safeHeaders), 7500);
+  const requestPayloadJson = truncateUtf8(res.canonical_payload_json || '{}', 60000);
   const id = sanitizeId(`${entryType.toLowerCase()}_${res.delivery_id}`);
   return {
     id,
@@ -154,8 +204,10 @@ export function buildAuditEntryFromDelivery(
     signatureFips204: res.signature_fips_204?.slice(0, 160),
     nonce: String(res.nonce || `nonce-${Date.now()}`).slice(0, 128),
     latencyMs: Math.max(0, Number(res.latency_ms ?? 0) || 0),
-    requestPayloadJson: truncateUtf8(res.canonical_payload_json || '{}', 60000),
-    redactedHeadersJson: truncateUtf8(JSON.stringify(safeHeaders), 7500),
+    requestPayloadJson,
+    redactedHeadersJson,
+    originIp: extractOriginIpFromAuditData(requestPayloadJson, redactedHeadersJson),
+    payloadTags: extractPayloadTagsFromJson(requestPayloadJson),
     timestampUtc: res.timestamp_utc || new Date().toISOString(),
     firestoreSynced: false,
   };
@@ -278,6 +330,8 @@ export async function persistWebhookAuditLog(
     if (entry.sha256BodyHash) payload.sha256BodyHash = entry.sha256BodyHash;
     if (entry.sha3384ProofHash) payload.sha3384ProofHash = entry.sha3384ProofHash;
     if (entry.signatureFips204) payload.signatureFips204 = entry.signatureFips204;
+    if (entry.originIp) payload.originIp = entry.originIp;
+    if (entry.payloadTags && entry.payloadTags.length > 0) payload.payloadTags = entry.payloadTags;
 
     await setDoc(ref, payload);
     appendLocalWebhookAuditLog({ ...entry, firestoreSynced: true });

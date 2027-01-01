@@ -92,6 +92,8 @@ import { exportSignedTagDossierPdf } from '../utils/signedTagDossierPdf';
 import { exportSecurityBriefPdf } from '../utils/securityBriefPdfExporter';
 import { exportComplianceAndTelemetryLogsCsv } from '../utils/complianceTelemetryCsvExporter';
 import { AttackVectorAnomalyTimelineD3 } from '../components/analytics/AttackVectorAnomalyTimelineD3';
+import { GsriRealtimeTrendD3, type GsriTrendPoint } from '../components/analytics/GsriRealtimeTrendD3';
+import { GsriAutomatedContainmentMonitor } from '../components/analytics/GsriAutomatedContainmentMonitor';
 
 export const ExecutiveSummary = () => {
   const [acknowledgedActions, setAcknowledgedActions] = usePersistentState<string[]>(
@@ -143,6 +145,13 @@ export const ExecutiveSummary = () => {
   const liveSsys = sentinelStream.latestFrame.s_sys;
   const liveCsri = sentinelStream.latestFrame.c_sri;
   const livePdoom2026 = sentinelStream.latestFrame.p_doom_2026;
+  const [trendGsriSample, setTrendGsriSample] = useState<{ gsri: number; deltaDrift: number }>({
+    gsri: telemetry.g_sri,
+    deltaDrift: telemetry.delta_drift,
+  });
+  const handleGsriTrendSample = (pt: GsriTrendPoint) => {
+    setTrendGsriSample({ gsri: pt.gsri, deltaDrift: pt.deltaDrift });
+  };
 
   const handleAcknowledge = (id: string) => {
     if (!acknowledgedActions.includes(id)) {
@@ -956,6 +965,12 @@ export const ExecutiveSummary = () => {
         <div className="space-y-6">
           <DailyExecutiveSummaryWidget />
 
+          <GsriAutomatedContainmentMonitor
+            currentGsri={trendGsriSample.gsri}
+            deltaDrift={trendGsriSample.deltaDrift}
+          />
+          <GsriRealtimeTrendD3 onSample={handleGsriTrendSample} />
+
           <TaggedDocument
             title="[FICTIONAL] GIEN PLANETARY & MULTIVERSAL GOVERNANCE MESH — DAILY SUPERVISORY BRIEF & TECHNICAL DOSSIER (09:00 UTC)"
             filingRef="SGR-028-CFE-2026-1208-0900"
@@ -1307,6 +1322,11 @@ export const ExecutiveSummary = () => {
       {/* WORKSPACE 2: LIVE TELEMETRY & TRENDS */}
       {activeWorkspaceTab === 'TELEMETRY_TRENDS' && (
         <div className="space-y-6">
+          <GsriRealtimeTrendD3 onSample={handleGsriTrendSample} />
+          <GsriAutomatedContainmentMonitor
+            currentGsri={trendGsriSample.gsri}
+            deltaDrift={trendGsriSample.deltaDrift}
+          />
           <AttackVectorAnomalyTimelineD3 />
           <RealTimeRiskMetricsWidget />
           <SystemDiagnosticsWidget />

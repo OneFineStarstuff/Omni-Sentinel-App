@@ -23,6 +23,7 @@ import {
 } from '../../context/GovernanceContext';
 import { DetailDrawer } from '../gien/GienComponents';
 import { StatusBadge } from '../ui/StatusBadge';
+import { WebAuthnHeaderBadge } from './WebAuthnHeaderBadge';
 
 const THEME_MODES: ThemeMode[] = ['Dark-Mode', 'Cyberpunk', 'High-Contrast'];
 
@@ -181,6 +182,9 @@ export const TopBar = () => {
             </span>
           </span>
         </div>
+
+        {/* Real-time WebAuthn Authenticator Status & Session TTL Countdown */}
+        <WebAuthnHeaderBadge />
 
         {/* Role-Based Access Selector (4 Stakeholder Views) */}
         <div className="flex items-center bg-slate-950/90 border border-indigo-700/70 rounded-lg px-2 py-1 text-[11px] font-mono">

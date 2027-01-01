@@ -1,3 +1,5 @@
+import { getAuthHeaders } from './rbacTokenService';
+
 export interface WormGapItem {
   gap_type: string;
   severity: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
@@ -179,11 +181,18 @@ async function fetchJsonWithTimeout<T>(url: string, init?: RequestInit, timeoutM
       signal: controller.signal,
       headers: {
         'Content-Type': 'application/json',
+        ...getAuthHeaders(),
         ...(init?.headers ?? {}),
       },
     });
     if (!response.ok) {
-      throw new Error(`HTTP ${response.status} from ${url}`);
+      const detail =
+        response.status === 401
+          ? ' (Unauthorized — valid bearer token required)'
+          : response.status === 403
+          ? ' (Forbidden — insufficient role scope)'
+          : '';
+      throw new Error(`HTTP ${response.status} from ${url}${detail}`);
     }
     return (await response.json()) as T;
   } finally {

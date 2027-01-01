@@ -21,6 +21,8 @@ import {
 } from 'lucide-react';
 import {
   deleteFirestoreWebhookAuditLog,
+  extractOriginIpFromAuditData,
+  extractPayloadTagsFromJson,
   loadLocalWebhookAuditLogs,
   saveLocalWebhookAuditLogs,
   subscribeWebhookAuditLogs,
@@ -33,6 +35,8 @@ import {
   signOutFirestore,
   subscribeAuthUser,
 } from '../../services/firestoreRemediationService';
+import { useGovernance } from '../../context/GovernanceContext';
+import { hasRolePermission } from '../../services/rbacTokenService';
 import type { WebhookTestDeliveryResponse } from '../../services/vardataApiService';
 import { StatusBadge } from '../ui/StatusBadge';
 import { useToast } from '../ui/Toast';
@@ -98,6 +102,8 @@ export const WebhookAuditHistoryPanel: React.FC<WebhookAuditHistoryPanelProps> =
   onInspectRecord,
 }) => {
   const { showToast } = useToast();
+  const { userRole } = useGovernance();
+  const canExport = hasRolePermission(userRole, 'export:download');
   const [authUser, setAuthUser] = useState<User | null>(null);
   const [logs, setLogs] = useState<WebhookAuditLogEntry[]>(() => loadLocalWebhookAuditLogs());
   const [firestoreError, setFirestoreError] = useState<string | null>(null);
@@ -108,6 +114,10 @@ export const WebhookAuditHistoryPanel: React.FC<WebhookAuditHistoryPanelProps> =
   const [statusCodeFacet, setStatusCodeFacet] = useState<StatusCodeFacet>('ALL');
   const [channelFacet, setChannelFacet] = useState<ChannelFacet>('ALL');
   const [payloadSizeFacet, setPayloadSizeFacet] = useState<PayloadSizeFacet>('ALL');
+  const [originIpFilter, setOriginIpFilter] = useState('');
+  const [payloadTagInput, setPayloadTagInput] = useState('');
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [tagMatchMode, setTagMatchMode] = useState<'ANY' | 'ALL'>('ANY');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [expandedRowId, setExpandedRowId] = useState<string | null>(null);
   const [bulkExportOpen, setBulkExportOpen] = useState(false);
@@ -155,13 +165,45 @@ export const WebhookAuditHistoryPanel: React.FC<WebhookAuditHistoryPanelProps> =
   }, [logs]);
 
   const enrichedLogs = useMemo(
-    () => logs.map((entry) => ({ entry, bytes: payloadByteLength(entry) })),
+    () =>
+      logs.map((entry) => ({
+        entry,
+        bytes: payloadByteLength(entry),
+        originIp:
+          entry.originIp ??
+          extractOriginIpFromAuditData(entry.requestPayloadJson, entry.redactedHeadersJson) ??
+          'local-spool',
+        tags:
+          entry.payloadTags && entry.payloadTags.length > 0
+            ? entry.payloadTags
+            : extractPayloadTagsFromJson(entry.requestPayloadJson),
+      })),
     [logs]
   );
 
+  const availableTags = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of enrichedLogs) {
+      for (const tag of item.tags) {
+        counts.set(tag, (counts.get(tag) ?? 0) + 1);
+      }
+    }
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 12)
+      .map(([tag]) => tag);
+  }, [enrichedLogs]);
+
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return enrichedLogs.filter(({ entry, bytes }) => {
+    const ipQuery = originIpFilter.trim().toLowerCase();
+    const freeTagTerms = payloadTagInput
+      .split(',')
+      .map((t) => t.trim().toLowerCase())
+      .filter(Boolean);
+    const activeTags = Array.from(new Set([...selectedTags, ...freeTagTerms]));
+
+    return enrichedLogs.filter(({ entry, bytes, originIp, tags }) => {
       if (typeFilter !== 'ALL' && entry.entryType !== typeFilter) return false;
       if (quickFilter === 'FAILED' && !isFailureStatus(entry)) return false;
       if (quickFilter === 'HMAC_VALID' && !entry.hmacVerified) return false;
@@ -177,6 +219,14 @@ export const WebhookAuditHistoryPanel: React.FC<WebhookAuditHistoryPanelProps> =
       if (!matchesStatusCodeFacet(entry, statusCodeFacet)) return false;
       if (channelFacet !== 'ALL' && entry.destinationKind !== channelFacet) return false;
       if (!matchesPayloadSizeFacet(bytes, payloadSizeFacet)) return false;
+      if (ipQuery && !originIp.toLowerCase().includes(ipQuery)) return false;
+      if (activeTags.length > 0) {
+        const matchesTag =
+          tagMatchMode === 'ALL'
+            ? activeTags.every((wanted) => tags.some((t) => t.includes(wanted)))
+            : activeTags.some((wanted) => tags.some((t) => t.includes(wanted)));
+        if (!matchesTag) return false;
+      }
       if (!q) return true;
 
       const metaMatch =
@@ -185,7 +235,9 @@ export const WebhookAuditHistoryPanel: React.FC<WebhookAuditHistoryPanelProps> =
         entry.eventType.toLowerCase().includes(q) ||
         entry.deliveryStatus.toLowerCase().includes(q) ||
         entry.hmacMode.toLowerCase().includes(q) ||
-        entry.nonce.toLowerCase().includes(q);
+        entry.nonce.toLowerCase().includes(q) ||
+        originIp.toLowerCase().includes(q) ||
+        tags.some((t) => t.includes(q));
       if (metaMatch) return true;
       if (includePayloadSearch) {
         return entry.requestPayloadJson.toLowerCase().includes(q);
@@ -201,6 +253,10 @@ export const WebhookAuditHistoryPanel: React.FC<WebhookAuditHistoryPanelProps> =
     statusCodeFacet,
     channelFacet,
     payloadSizeFacet,
+    originIpFilter,
+    payloadTagInput,
+    selectedTags,
+    tagMatchMode,
     duplicateNonceSet,
   ]);
 
@@ -221,8 +277,20 @@ export const WebhookAuditHistoryPanel: React.FC<WebhookAuditHistoryPanelProps> =
     if (statusCodeFacet !== 'ALL') n += 1;
     if (channelFacet !== 'ALL') n += 1;
     if (payloadSizeFacet !== 'ALL') n += 1;
+    if (originIpFilter.trim()) n += 1;
+    if (payloadTagInput.trim() || selectedTags.length > 0) n += 1;
     return n;
-  }, [searchQuery, quickFilter, typeFilter, statusCodeFacet, channelFacet, payloadSizeFacet]);
+  }, [
+    searchQuery,
+    quickFilter,
+    typeFilter,
+    statusCodeFacet,
+    channelFacet,
+    payloadSizeFacet,
+    originIpFilter,
+    payloadTagInput,
+    selectedTags,
+  ]);
 
   const handleResetFilters = () => {
     setSearchQuery('');
@@ -231,6 +299,15 @@ export const WebhookAuditHistoryPanel: React.FC<WebhookAuditHistoryPanelProps> =
     setStatusCodeFacet('ALL');
     setChannelFacet('ALL');
     setPayloadSizeFacet('ALL');
+    setOriginIpFilter('');
+    setPayloadTagInput('');
+    setSelectedTags([]);
+  };
+
+  const toggleTagChip = (tag: string) => {
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+    );
   };
 
   const toggleSelectAllFiltered = () => {
@@ -306,12 +383,21 @@ export const WebhookAuditHistoryPanel: React.FC<WebhookAuditHistoryPanelProps> =
   };
 
   const handleExportCsv = () => {
+    if (!canExport) {
+      showToast(`Role ${userRole} lacks 'export:download' permission.`, {
+        title: 'Export Restricted',
+        variant: 'WARNING',
+      });
+      return;
+    }
     const headers = [
       'id',
       'timestamp_utc',
       'entry_type',
       'destination_kind',
       'event_type',
+      'origin_ip',
+      'payload_tags',
       'delivery_status',
       'http_status',
       'payload_bytes',
@@ -323,13 +409,15 @@ export const WebhookAuditHistoryPanel: React.FC<WebhookAuditHistoryPanelProps> =
       'firestore_synced',
       'request_payload_json',
     ];
-    const rows = filteredItems.map(({ entry: l, bytes }) =>
+    const rows = filteredItems.map(({ entry: l, bytes, originIp, tags }) =>
       [
         l.id,
         l.timestampUtc,
         l.entryType,
         l.destinationKind,
         l.eventType,
+        originIp,
+        tags.join('|'),
         l.deliveryStatus,
         l.httpStatus,
         bytes,
@@ -355,6 +443,13 @@ export const WebhookAuditHistoryPanel: React.FC<WebhookAuditHistoryPanelProps> =
   };
 
   const handleExportJson = () => {
+    if (!canExport) {
+      showToast(`Role ${userRole} lacks 'export:download' permission.`, {
+        title: 'Export Restricted',
+        variant: 'WARNING',
+      });
+      return;
+    }
     downloadBlob(
       new Blob(
         [
@@ -369,9 +464,16 @@ export const WebhookAuditHistoryPanel: React.FC<WebhookAuditHistoryPanelProps> =
                 statusCodeFacet,
                 channelFacet,
                 payloadSizeFacet,
+                originIpFilter: originIpFilter || null,
+                payloadTags: selectedTags,
+                tagMatchMode,
               },
               record_count: filteredLogs.length,
-              records: filteredLogs,
+              records: filteredItems.map(({ entry, originIp, tags }) => ({
+                ...entry,
+                originIp,
+                payloadTags: tags,
+              })),
             },
             null,
             2
@@ -452,8 +554,17 @@ export const WebhookAuditHistoryPanel: React.FC<WebhookAuditHistoryPanelProps> =
             <button
               type="button"
               data-testid="webhook-audit-bulk-export-btn"
-              onClick={() => setBulkExportOpen(true)}
-              disabled={logs.length === 0}
+              onClick={() => {
+                if (!canExport) {
+                  showToast(`Role ${userRole} lacks 'export:download' permission.`, {
+                    title: 'Export Restricted',
+                    variant: 'WARNING',
+                  });
+                  return;
+                }
+                setBulkExportOpen(true);
+              }}
+              disabled={logs.length === 0 || !canExport}
               className="min-h-[38px] px-3 py-1.5 rounded-lg bg-indigo-950/60 hover:bg-indigo-900/80 border border-indigo-600/80 text-indigo-200 font-bold flex items-center gap-1.5 disabled:opacity-40"
             >
               <Download className="w-3.5 h-3.5" /> Bulk Export
@@ -463,7 +574,7 @@ export const WebhookAuditHistoryPanel: React.FC<WebhookAuditHistoryPanelProps> =
               type="button"
               data-testid="webhook-audit-export-csv-btn"
               onClick={handleExportCsv}
-              disabled={filteredLogs.length === 0}
+              disabled={filteredLogs.length === 0 || !canExport}
               className="min-h-[38px] px-3 py-1.5 rounded-lg bg-emerald-950/40 hover:bg-emerald-900/60 border border-emerald-700/70 text-emerald-300 font-bold flex items-center gap-1.5 disabled:opacity-40"
             >
               <FileSpreadsheet className="w-3.5 h-3.5" /> CSV
@@ -472,7 +583,7 @@ export const WebhookAuditHistoryPanel: React.FC<WebhookAuditHistoryPanelProps> =
               type="button"
               data-testid="webhook-audit-export-json-btn"
               onClick={handleExportJson}
-              disabled={filteredLogs.length === 0}
+              disabled={filteredLogs.length === 0 || !canExport}
               className="min-h-[38px] px-3 py-1.5 rounded-lg bg-cyan-950/40 hover:bg-cyan-900/60 border border-cyan-700/70 text-cyan-300 font-bold flex items-center gap-1.5 disabled:opacity-40"
             >
               <FileJson className="w-3.5 h-3.5" /> JSON
@@ -635,6 +746,73 @@ export const WebhookAuditHistoryPanel: React.FC<WebhookAuditHistoryPanelProps> =
           </label>
         </div>
 
+        {/* Advanced Multi-Criteria Filter Row: Payload Tags & Origin IP */}
+        <div
+          data-testid="audit-tags-ip-filter-bar"
+          className="bg-slate-950/60 border border-slate-800 rounded-lg p-2.5 space-y-2 text-[11px]"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-2">
+            <label className="md:col-span-4 flex items-center gap-2 text-slate-400">
+              <span className="whitespace-nowrap">Origin IP:</span>
+              <input
+                type="text"
+                aria-label="Filter by origin IP or subnet prefix"
+                data-testid="audit-facet-origin-ip"
+                value={originIpFilter}
+                onChange={(e) => setOriginIpFilter(e.target.value)}
+                placeholder="e.g. 10.24., 127.0.0.1, local-spool"
+                className="flex-1 min-h-[34px] bg-slate-900 border border-slate-700 rounded px-2 text-slate-200 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
+              />
+            </label>
+            <label className="md:col-span-6 flex items-center gap-2 text-slate-400">
+              <span className="whitespace-nowrap">Payload Tags:</span>
+              <input
+                type="text"
+                aria-label="Filter by comma-separated payload tags"
+                data-testid="audit-facet-payload-tag"
+                value={payloadTagInput}
+                onChange={(e) => setPayloadTagInput(e.target.value)}
+                placeholder="Comma-separated tags (e.g. gsri-breach, admin-test)"
+                className="flex-1 min-h-[34px] bg-slate-900 border border-slate-700 rounded px-2 text-slate-200 placeholder:text-slate-500 focus:border-violet-500 focus:outline-none"
+              />
+            </label>
+            <div className="md:col-span-2 flex items-center justify-end gap-1">
+              <button
+                type="button"
+                data-testid="audit-tag-match-mode"
+                onClick={() => setTagMatchMode((m) => (m === 'ANY' ? 'ALL' : 'ANY'))}
+                className="w-full min-h-[34px] px-2 rounded bg-slate-900 hover:bg-slate-800 border border-violet-700/70 text-violet-200 text-[10px] font-bold"
+              >
+                Tags: {tagMatchMode === 'ANY' ? 'OR (Any)' : 'AND (All)'}
+              </button>
+            </div>
+          </div>
+
+          {availableTags.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              <span className="text-[10px] text-slate-500">Extracted tags:</span>
+              {availableTags.map((tag) => {
+                const active = selectedTags.includes(tag);
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    data-testid={`audit-tag-chip-${tag}`}
+                    onClick={() => toggleTagChip(tag)}
+                    className={`min-h-[26px] px-2 py-0.5 rounded-full text-[10px] border transition-colors ${
+                      active
+                        ? 'bg-violet-900/80 border-violet-400 text-violet-100 font-bold'
+                        : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-violet-500/70'
+                    }`}
+                  >
+                    #{tag}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
         {/* Sticky Bulk Selection Bar */}
         <AnimatePresence>
           {selectedIds.size > 0 && (
@@ -708,7 +886,7 @@ export const WebhookAuditHistoryPanel: React.FC<WebhookAuditHistoryPanelProps> =
               </thead>
               <tbody className="divide-y divide-slate-800/70">
                 <AnimatePresence initial={false}>
-                  {filteredItems.map(({ entry, bytes }, idx) => {
+                  {filteredItems.map(({ entry, bytes, originIp, tags }, idx) => {
                     const payloadHit =
                       includePayloadSearch &&
                       normalizedQuery.length > 0 &&
@@ -768,6 +946,17 @@ export const WebhookAuditHistoryPanel: React.FC<WebhookAuditHistoryPanelProps> =
                               <span>
                                 {entry.entryType} • {entry.eventType}
                               </span>
+                              <span className="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-slate-300 text-[9px]">
+                                IP: {originIp}
+                              </span>
+                              {tags.slice(0, 3).map((tag) => (
+                                <span
+                                  key={tag}
+                                  className="px-1.5 py-0.5 rounded bg-violet-950/60 border border-violet-700/70 text-violet-200 text-[9px]"
+                                >
+                                  #{tag}
+                                </span>
+                              ))}
                               {payloadHit && (
                                 <span className="px-1.5 py-0.5 rounded bg-violet-950/80 border border-violet-600/70 text-violet-200 text-[9px] font-bold">
                                   PAYLOAD MATCH

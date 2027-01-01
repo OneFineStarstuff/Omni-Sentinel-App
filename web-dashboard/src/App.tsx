@@ -46,6 +46,7 @@ const RiskForecaster = lazyNamed(() => import('./pages/RiskForecaster'), 'RiskFo
 const GSRIPQCMonitor = lazyNamed(() => import('./pages/GSRIPQCMonitor'), 'GSRIPQCMonitor');
 const AAPAssurance = lazyNamed(() => import('./pages/AAPAssurance'), 'AAPAssurance');
 const SupervisoryGovernance = lazyNamed(() => import('./pages/SupervisoryGovernance'), 'SupervisoryGovernance');
+const WebAuthnKeyManagementPage = lazyNamed(() => import('./pages/WebAuthnKeyManagementPage'), 'WebAuthnKeyManagementPage');
 const NotFound = lazyNamed(() => import('./pages/NotFound'), 'NotFound');
 
 export const RouteLoadingFallback: React.FC = () => (
@@ -80,8 +81,30 @@ function App() {
                     <Route path="compliance/matrix" element={<ComplianceRegulatoryMatrixPage />} />
                     <Route path="governance-stacks" element={<GovernanceStacks />} />
                     <Route path="control-domains" element={<ControlDomainsPage />} />
-                    <Route path="cryptographic-integrity" element={<CryptoInfrastructurePage />} />
-                    <Route path="crypto-infrastructure" element={<CryptoInfrastructurePage />} />
+                    <Route
+                      path="cryptographic-integrity"
+                      element={
+                        <RBACGuard
+                          allowedRoles={['SECOPS', 'AUDITOR', 'REGULATOR']}
+                          requiredScopes={['monitoring:read']}
+                          viewTitle="Cryptographic Integrity & PQC Verification"
+                        >
+                          <CryptoInfrastructurePage />
+                        </RBACGuard>
+                      }
+                    />
+                    <Route
+                      path="crypto-infrastructure"
+                      element={
+                        <RBACGuard
+                          allowedRoles={['SECOPS', 'AUDITOR', 'REGULATOR']}
+                          requiredScopes={['monitoring:read']}
+                          viewTitle="Cryptographic Infrastructure & Hardware Trust"
+                        >
+                          <CryptoInfrastructurePage />
+                        </RBACGuard>
+                      }
+                    />
                     <Route path="digital-twin" element={<SDTStressDrills />} />
                     <Route path="scenario-planner" element={<LongHorizonArchitecturePage />} />
                     <Route
@@ -89,6 +112,7 @@ function App() {
                       element={
                         <RBACGuard
                           allowedRoles={['REGULATOR', 'AUDITOR', 'CHIEF_RISK_OFFICER']}
+                          requiredScopes={['export:download']}
                           viewTitle="OSCAL 1.2.3 Compliance History & Regulatory Exports"
                         >
                           <OSCALAndCompliancePage />
@@ -100,6 +124,7 @@ function App() {
                       element={
                         <RBACGuard
                           allowedRoles={['REGULATOR', 'AI_SAFETY_ENGINEER']}
+                          requiredScopes={['monitoring:read']}
                           viewTitle="Bedrock Constitutional Invariants & Apalache/TLC Verifier"
                         >
                           <ConstitutionalInvariantsPage />
@@ -111,6 +136,7 @@ function App() {
                       element={
                         <RBACGuard
                           allowedRoles={['REGULATOR', 'CHIEF_RISK_OFFICER', 'AUDITOR']}
+                          requiredScopes={['export:download']}
                           viewTitle="Regulatory Submission Package Builder & Export Vault"
                         >
                           <SubmissionPackageBuilderPage />
@@ -121,12 +147,24 @@ function App() {
                     <Route path="governance-roadmap" element={<GovernanceRoadmap2026_2035Page />} />
 
                     {/* Specialized Telemetry, Monitoring & Protected Export Routes */}
-                    <Route path="telemetry" element={<SystemicRiskTelemetry />} />
+                    <Route
+                      path="telemetry"
+                      element={
+                        <RBACGuard
+                          allowedRoles={['SECOPS', 'CHIEF_RISK_OFFICER', 'REGULATOR', 'AUDITOR']}
+                          requiredScopes={['monitoring:read']}
+                          viewTitle="Systemic Risk Telemetry Stream"
+                        >
+                          <SystemicRiskTelemetry />
+                        </RBACGuard>
+                      }
+                    />
                     <Route
                       path="gsri-pqc-monitor"
                       element={
                         <RBACGuard
                           allowedRoles={['SECOPS', 'CHIEF_RISK_OFFICER', 'REGULATOR']}
+                          requiredScopes={['monitoring:read', 'webhook:inspect']}
                           viewTitle="G-SRI, TEE/TPM Monitor, Webhook Testing & HMAC Inspector"
                         >
                           <GSRIPQCMonitor />
@@ -138,6 +176,7 @@ function App() {
                       element={
                         <RBACGuard
                           allowedRoles={['SECOPS', 'CHIEF_RISK_OFFICER', 'REGULATOR']}
+                          requiredScopes={['monitoring:read', 'webhook:inspect']}
                           viewTitle="G-SRI, TEE/TPM Monitor, Webhook Testing & HMAC Inspector"
                         >
                           <GSRIPQCMonitor />
@@ -149,6 +188,7 @@ function App() {
                       element={
                         <RBACGuard
                           allowedRoles={['CHIEF_RISK_OFFICER', 'REGULATOR']}
+                          requiredScopes={['monitoring:read']}
                           viewTitle="Latent Space Risk Forecaster & Monte Carlo Engine"
                         >
                           <RiskForecaster />
@@ -156,12 +196,24 @@ function App() {
                       }
                     />
                     <Route path="prompt-architect" element={<PromptArchitect />} />
-                    <Route path="attestation" element={<ZKAttestation />} />
+                    <Route
+                      path="attestation"
+                      element={
+                        <RBACGuard
+                          allowedRoles={['SECOPS', 'REGULATOR', 'AUDITOR', 'CHIEF_RISK_OFFICER']}
+                          requiredScopes={['zkp:verify']}
+                          viewTitle="Zero-Knowledge Proof Attestation & Regulatory Verifier"
+                        >
+                          <ZKAttestation />
+                        </RBACGuard>
+                      }
+                    />
                     <Route
                       path="pqc"
                       element={
                         <RBACGuard
                           allowedRoles={['SECOPS', 'AUDITOR', 'REGULATOR']}
+                          requiredScopes={['monitoring:read']}
                           viewTitle="Post-Quantum Cryptographic WORM Ledger"
                         >
                           <PQCLedger />
@@ -173,6 +225,7 @@ function App() {
                       element={
                         <RBACGuard
                           allowedRoles={['AUDITOR', 'SECOPS', 'REGULATOR']}
+                          requiredScopes={['export:download']}
                           viewTitle="PQC Compliance Audit & Evidence Export Console"
                         >
                           <PQCComplianceAudit />
@@ -187,6 +240,7 @@ function App() {
                     <Route path="eaip" element={<AgentInteroperabilityViewer />} />
                     <Route path="aap-assurance" element={<AAPAssurance />} />
                     <Route path="supervisory-governance" element={<SupervisoryGovernance />} />
+                    <Route path="security-keys" element={<WebAuthnKeyManagementPage />} />
                     <Route path="ethics" element={<EthicsAudit />} />
 
                     <Route path="*" element={<NotFound />} />

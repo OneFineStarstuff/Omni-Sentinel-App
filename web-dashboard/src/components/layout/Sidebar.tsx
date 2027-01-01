@@ -17,6 +17,7 @@ import {
   ShieldAlert,
   Cpu,
   Sparkles,
+  Fingerprint,
 } from 'lucide-react';
 import { useKillSwitchManager } from '../../hooks/useKillSwitchManager';
 import { useGovernance } from '../../context/GovernanceContext';
@@ -39,6 +40,7 @@ const specializedTelemetryLinks = [
   { path: '/compliance-matrix', label: 'Compliance Regulatory Matrix', icon: FileCheck },
   { path: '/gsri-pqc-monitor', label: 'G-SRI & Alerting Engine', icon: ShieldAlert },
   { path: '/supervisory-governance', label: 'Supervisory OS (IASOS)', icon: Cpu },
+  { path: '/security-keys', label: 'WebAuthn Security Keys', icon: Fingerprint },
   { path: '/pqc', label: 'PQC Merkle-DAG Verifier', icon: Key },
   { path: '/rag', label: 'RAG Governance & D3 Heatmap', icon: Database },
   { path: '/rag-data-sources', label: 'RAG Source Health (Recharts)', icon: Server },
