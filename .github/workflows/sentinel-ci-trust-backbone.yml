@@ -56,23 +56,30 @@ jobs:
           python3 sentinel_endpoint_gsri_monitor.py --once --offline-cache
 
       - name: 5. Governance Cockpit Typecheck & Production Build (DORA Art. 25)
+        # Evidence collection must not be short-circuited by an earlier red gate:
+        # DORA Art. 12 requires the record to exist even when a control fails.
+        if: always()
         run: |
           npm --prefix web-dashboard ci --no-audit --no-fund
           npm --prefix web-dashboard run build
 
       - name: 5b. Release policy syntax guard (Rego v1)
+        if: always()
         run: python3 tests/test_eu_dora_policy_syntax.py
 
       - name: 6. OPA-Rego EU AI Act & DORA Policy Evaluation
+        if: always()
         uses: open-policy-agent/setup-opa@v2
 
       - name: Enforce EU AI Act & DORA Release Policy
+        if: always()
         run: |
           opa eval --fail-defined -d policy/eu_dora_ai_act.rego \
             -i vardata/ci_eu_trust_report.json \
             "data.sentinel.eu_trust.deny[msg]"
 
       - name: Upload Signed Supervisory Evidence Bundle
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: eu-ai-act-dora-trust-evidence

@@ -22,7 +22,12 @@ import gsri_realtime_alert_system
 import sentinel_telemetry_parser
 import agi_threat_intel_bot
 
-VAR_DIR = "/app/applet/vardata"
+try:  # pragma: no cover - hosts without /app/applet (e.g. GitHub Actions)
+    from omni_paths import VAR_DIR  # type: ignore
+except ImportError:  # standalone execution outside the repository root
+    VAR_DIR = os.environ.get("OMNI_SENTINEL_VAR_DIR") or os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "vardata"
+    )
 os.makedirs(VAR_DIR, exist_ok=True)
 SCHEDULED_LOG_PATH = os.path.join(VAR_DIR, "scheduled_supervisory_reviews.json")
 

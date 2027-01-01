@@ -27,7 +27,12 @@ from typing import Any, Dict, List
 
 from omni_sentinel_alert_system import create_and_dispatch_alert
 
-VAR_DIR = "/app/applet/vardata"
+try:  # pragma: no cover - hosts without /app/applet (e.g. GitHub Actions)
+    from omni_paths import VAR_DIR  # type: ignore
+except ImportError:  # standalone execution outside the repository root
+    VAR_DIR = os.environ.get("OMNI_SENTINEL_VAR_DIR") or os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "vardata"
+    )
 os.makedirs(VAR_DIR, exist_ok=True)
 
 SUMMARY_OUTPUT_FILE = os.path.join(VAR_DIR, "continuous_telemetry_summary.json")
